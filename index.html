@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مكتب رمضان للمشاريع</title>
+<meta name="description" content="مكتب افتراضي يجمع مشاريعك، وكل مشروع له غرفة تفتحها وتشوف هو فين وإيه الخطوة الجاية.">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="theme-color" content="#12211f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مكتب رمضان">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<style>
+  :root{
+    --page:#f6f4ef; --card:#fffdf9; --ink:#1b2525; --ink-2:#5d6b69;
+    --hairline:#e2ded5; --teal:#2f6b60; --teal-soft:#e8f0ec; --raised:#f0ede6;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--page); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;
+    font-size:16px; line-height:1.7;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-size:1.6rem;line-height:1.35;margin:0 0 .5rem;font-weight:700;letter-spacing:-.01em}
+  .intro{margin:0 0 1.15rem;color:var(--ink-2);font-size:.98rem}
+  .hero{margin:0 0 .5rem}
+  .scene{position:relative;overflow:hidden;border-radius:16px;background:#12211f;aspect-ratio:3/2}
+  .scene img{display:block;width:100%;height:100%;object-fit:cover}
+  .ceo-badge{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);padding:.22rem .6rem;border-radius:6px;color:#fff;background:rgba(18,33,31,.86);border:1px solid rgba(255,255,255,.45);font-size:.72rem;font-weight:600;letter-spacing:.09em}
+  .hero figcaption{margin-top:.35rem;color:var(--ink-2);font-size:.8rem;text-align:center}
+  .desk{display:flex;align-items:center;gap:.75rem;padding:.75rem .85rem;margin:.8rem 0 1.3rem;background:var(--teal-soft);border:1px solid var(--hairline);border-radius:12px}
+  .desk-mark{display:grid;place-items:center;width:39px;height:39px;flex:0 0 auto;border-radius:50%;background:#12211f;color:#f6f4ef;font-size:1.1rem;font-weight:600}
+  .desk-text strong,.desk-text span{display:block;line-height:1.5}
+  .desk-text strong{font-size:.98rem}
+  .desk-text span{color:var(--ink-2);font-size:.79rem}
+  .desk-tag{margin-inline-start:auto;color:var(--ink-2);font-size:.73rem;font-weight:600;letter-spacing:.08em}
+  h2{font-size:1.12rem;margin:0 0 .35rem;font-weight:700}
+  .guide{color:var(--ink-2);margin:0 0 .75rem;font-size:.9rem}
+  .rooms{display:grid;gap:.55rem;margin:0 0 1.2rem}
+  .room{border:1px solid var(--hairline);border-radius:12px;background:var(--card);min-width:0}
+  .room[open]{border-color:#8fb6ac}
+  .room summary{list-style:none;min-height:64px;display:grid;grid-template-columns:32px minmax(0,1fr) auto 7px;align-items:center;gap:.52rem;padding:.55rem .65rem;cursor:pointer;border-radius:11px;-webkit-tap-highlight-color:transparent}
+  .room summary::-webkit-details-marker{display:none}
+  .room summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .room summary:hover .room-label strong{text-decoration:underline}
+  .room[open] summary{background:var(--teal-soft);border-end-start-radius:0;border-end-end-radius:0}
+  .room-icon{display:grid;place-items:center;width:32px;height:32px;color:var(--ink-2);border-radius:7px;background:var(--raised)}
+  .room.active .room-icon{background:var(--teal);color:#fff}
+  .room-icon svg{width:17px;height:17px}
+  .room-label{line-height:1.35;min-width:0}
+  .room-label strong{display:block;font-size:.95rem;font-weight:600}
+  .room-number{display:block;color:var(--ink-2);font-size:.68rem;margin-bottom:.15rem}
+  .status{white-space:nowrap;border-radius:4px;padding:.2rem .38rem;background:var(--raised);color:var(--ink-2);font-size:.68rem;line-height:1.2}
+  .room.active .status{background:var(--teal);color:#fff;font-weight:600}
+  .chevron{display:block;width:6px;height:6px;transform:rotate(135deg);border-top:1.5px solid;border-inline-end:1.5px solid;color:var(--ink-2)}
+  .room[open] .chevron{transform:rotate(225deg)}
+  .room.vacant{border-style:dashed;background:transparent}
+  .room.vacant .status{background:transparent}
+  .room-body{padding:0 .5rem .5rem}
+  .fields{margin:0;padding:.55rem .7rem;display:grid}
+  .fields>div{padding:.5rem .12rem;border-top:1px solid var(--hairline)}
+  .fields>div:first-child{border-top:none}
+  .fields dt{color:var(--ink-2);font-size:.74rem;font-weight:600}
+  .fields dd{margin:.1rem 0 0;font-size:.89rem;line-height:1.7}
+  .fields .next{padding-inline:.55rem;border:1px solid #a9c8bf;background:var(--teal-soft);border-radius:7px}
+  .fields .next+div{border-top:none}
+  .empty{margin:0;padding:.75rem;color:var(--ink-2);font-size:.89rem}
+
+  /* room scene with a working figure */
+  .scene-btn{display:block;width:100%;margin:.45rem 0 .15rem;padding:0;border:1px solid var(--hairline);border-radius:11px;background:#efe9de;overflow:hidden;position:relative;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+  .scene-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .scene-btn:active{transform:scale(.995)}
+  .room-scene{display:block;width:100%;height:auto}
+  .scene-tag{position:absolute;inset-inline-start:.5rem;top:.5rem;display:inline-flex;align-items:center;gap:.32rem;padding:.16rem .5rem;border-radius:999px;background:rgba(255,253,249,.94);border:1px solid #d9d3c6;color:#3d4f4b;font-size:.68rem;font-weight:600}
+  .dot{width:6px;height:6px;border-radius:50%;background:#2f6b60;animation:pulse 1.8s ease-in-out infinite}
+  .room.vacant .dot{background:#9aa6a3;animation:none}
+  .scene-hint{position:absolute;inset-inline-end:.45rem;bottom:.4rem;padding:.1rem .4rem;border-radius:6px;background:rgba(18,33,31,.58);color:#f4f1ea;font-size:.6rem;pointer-events:none}
+  .fig-walk{animation:walk 13s ease-in-out infinite}
+  .fig-bob{animation:bob .9s ease-in-out infinite}
+  .fig-arm-l{transform-origin:2px 11px;animation:swing .9s ease-in-out infinite}
+  .fig-arm-r{transform-origin:2px 11px;animation:swing .9s ease-in-out infinite reverse}
+  .fig-leg-l{transform-origin:1.5px 23px;animation:swing .9s ease-in-out infinite reverse}
+  .fig-leg-r{transform-origin:1.5px 23px;animation:swing .9s ease-in-out infinite}
+  .fig-idle{animation:bob 4s ease-in-out infinite}
+  .screen-bar{animation:type 2.6s ease-in-out infinite}
+  .rec{animation:blink 1.4s steps(1,end) infinite}
+  @keyframes walk{0%{transform:translateX(0)}42%{transform:translateX(48px)}58%{transform:translateX(48px)}100%{transform:translateX(0)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+  @keyframes swing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+  @keyframes type{0%{width:6px}50%{width:24px}100%{width:6px}}
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.15}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+
+  /* worker report */
+  .report{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(18,33,31,.55)}
+  .report[hidden]{display:none}
+  .report-card{width:100%;max-width:430px;max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--hairline);border-radius:16px;padding:1rem;box-shadow:0 18px 40px rgba(18,33,31,.28);animation:pop .16s ease-out}
+  .report-head{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--hairline);padding-bottom:.65rem;margin-bottom:.35rem}
+  .report-avatar{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:var(--teal-soft);color:var(--teal);border:1px solid #bcd4cc}
+  .report-avatar svg{width:20px;height:20px}
+  .report-head strong{display:block;font-size:.98rem}
+  .report-head span{display:block;color:var(--ink-2);font-size:.75rem}
+  .report-close{margin-inline-start:auto;width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid var(--hairline);background:var(--raised);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer}
+  .report-fields{margin:0;display:grid}
+  .report-fields>div{padding:.55rem 0;border-top:1px solid var(--hairline)}
+  .report-fields>div:first-child{border-top:none}
+  .report-fields dt{color:var(--ink-2);font-size:.74rem;font-weight:600}
+  .report-fields dd{margin:.1rem 0 0;font-size:.9rem;line-height:1.75}
+  .report-foot{margin:.5rem 0 0;color:#8b9694;font-size:.74rem}
+  body.locked{overflow:hidden}
+  @keyframes pop{from{opacity:.5;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .fig-walk,.fig-bob,.fig-arm,.fig-leg,.fig-idle,.screen-bar,.rec,.dot{animation:none !important}
+    .report-card{animation:none}
+  }
+  .rule{background:var(--card);border:1px solid var(--hairline);border-radius:12px;padding:.8rem .9rem;margin:0 0 1rem}
+  .rule h3{margin:0 0 .25rem;font-size:.92rem;font-weight:700}
+  .rule p{margin:0;color:var(--ink-2);font-size:.88rem}
+  .closing{color:var(--ink-2);font-size:.8rem;text-align:center;margin:0 0 1.1rem}
+  .install{display:none;margin:0 0 1rem;border:1px solid #a9c8bf;background:var(--teal-soft);border-radius:12px;padding:.7rem .85rem;font-size:.86rem}
+  .install.show{display:block}
+  .install p{margin:0 0 .5rem;color:#294b44}
+  .install button{font:inherit;font-weight:600;color:#fff;background:var(--teal);border:0;border-radius:8px;padding:.45rem .9rem;cursor:pointer}
+  .install .dismiss{background:none;color:var(--ink-2);font-weight:500;padding:.45rem .4rem}
+  .foot{color:#8b9694;font-size:.75rem;text-align:center;margin-top:.2rem}
+  @media (min-width:768px){
+    body{padding-top:34px}
+    h1{font-size:1.9rem}
+    .scene{aspect-ratio:1.86;max-height:465px}
+    .rooms{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .room summary{padding:.6rem .85rem}
+    .fields{padding:.65rem .85rem}
+  }
+  @media (max-width:345px){
+    .room summary{padding-inline:.45rem;gap:.38rem;grid-template-columns:27px minmax(0,1fr) auto 6px}
+    .room-icon{width:27px;height:29px}
+    .status{font-size:.64rem;padding-inline:.28rem}
+    .scene-hint{font-size:.6rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مكتب رمضان للمشاريع</h1>
+  <p class="intro">مكتب افتراضي يجمع مشاريعك، وكل مشروع له غرفة تفتحها وتشوف هو فين وإيه الخطوة الجاية.</p>
+
+  <figure class="hero">
+    <div class="scene">
+      <img src="./hero.jpg" alt="تصوّر لمكتب مفتوح: مكتب المدير في المقدمة وغرف زجاجية للمشاريع في الخلف." width="1536" height="1024">
+      <span class="ceo-badge">CEO</span>
+    </div>
+    <figcaption>تصوّر للمكتب بالذكاء الاصطناعي</figcaption>
+  </figure>
+
+  <div class="desk">
+    <div class="desk-mark" aria-hidden="true">ر</div>
+    <div class="desk-text"><strong>رمضان</strong><span>المدير التنفيذي وصاحب القرار</span></div>
+    <span class="desk-tag">CEO</span>
+  </div>
+
+  <section id="install" class="install" aria-live="polite">
+    <p id="install-text">تقدر تحط المكتب أيقونة على شاشة موبايلك ويفتح زي أي تطبيق.</p>
+    <button type="button" id="install-btn">ثبّت التطبيق</button>
+    <button type="button" class="dismiss" id="install-dismiss">مش دلوقتي</button>
+  </section>
+
+  <h2>دليل الغرف</h2>
+  <p class="guide">٣ مشاريع و٣ غرف فاضية. اضغط على اسم الغرفة عشان تفتحها، وعلى الشخص اللي جواها عشان تقرا تقريره.</p>
+
+  <div class="rooms">
+<details class="room active" id="film" open>
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4m10 0h4M3 14h4m10 0h4"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ١</span><strong>الصفر الأخير</strong></span>
+    <span class="status">شغّال دلوقتي</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="film" aria-haspopup="dialog" aria-label="افتح تقرير المخرج">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="شخص بيشتغل جوه الغرفة">
+  <defs>
+    <linearGradient id="wall-film" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe9de"/><stop offset="1" stop-color="#e6ded0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-film)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="38" y="36" width="34" height="20" rx="2" fill="#25332f"/><rect x="41" y="39" width="7" height="6" rx="1" fill="#6fa79a"/><rect x="50" y="39" width="7" height="6" rx="1" fill="#c9b48a"/><rect x="59" y="39" width="10" height="6" rx="1" fill="#6fa79a"/><rect class="screen-bar" x="41" y="48" width="20" height="3" rx="1.5" fill="#9ec4ba"/><circle class="rec" cx="68" cy="49.5" r="1.6" fill="#e0705f"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(124,48)"><g class="fig-walk"><g class="fig-bob"><circle cx="0" cy="4" r="4.6" fill="#c98f6a"/><path d="M-5.4 10h10.8l1.8 13h-14.4z" fill="#2f6b60"/><g class="fig-arm fig-arm-l"><rect x="-7" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-arm fig-arm-r"><rect x="4.6" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-leg fig-leg-l"><rect x="-4" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g><g class="fig-leg fig-leg-r"><rect x="0.8" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g></g></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>بيشتغل</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <dl class="fields">
+<div><dt>المشروع</dt><dd>فيلم جاسوسية قصير بمشاهد سينمائية وحوار إنجليزي وترجمة عربية.</dd></div>
+<div><dt>وصلنا لفين؟</dt><dd>نسخة الفصل الرابع اتبعتت لك للمراجعة. الفصل الخامس لسه ما بدأش.</dd></div>
+<div class="next"><dt>الخطوة الجاية</dt><dd>راجع الفصل الرابع. لو اعتمدته، أبدأ الفصل الخامس بالترتيب.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا بتولّى الإخراج والمونتاج والترجمة، وإنت بتراجع وتعتمد الفصول.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>بنستخدم الأدوات المجانية والرصيد المجاني المتاح للإنتاج. أي خيار مدفوع يحتاج موافقتك الأول.</dd></div>
+</dl>
+  </div>
+</details>
+
+<details class="room queued" id="accounting">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٢</span><strong>مساعد المحاسبة الذكي</strong></span>
+    <span class="status">بعد الفيلم</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="accounting" aria-haspopup="dialog" aria-label="افتح تقرير مساعد المحاسبة">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="شخص بيشتغل جوه الغرفة">
+  <defs>
+    <linearGradient id="wall-accounting" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe9de"/><stop offset="1" stop-color="#e6ded0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-accounting)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="38" y="34" width="34" height="22" rx="2" fill="#25332f"/><rect x="41" y="37" width="12" height="2.4" rx="1" fill="#9ec4ba"/><rect class="screen-bar" x="41" y="42" width="22" height="2.4" rx="1" fill="#6fa79a"/><rect x="41" y="47" width="16" height="2.4" rx="1" fill="#6fa79a"/><rect x="41" y="51" width="20" height="2.4" rx="1" fill="#c9b48a"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(124,48)"><g class="fig-walk"><g class="fig-bob"><circle cx="0" cy="4" r="4.6" fill="#c98f6a"/><path d="M-5.4 10h10.8l1.8 13h-14.4z" fill="#2f6b60"/><g class="fig-arm fig-arm-l"><rect x="-7" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-arm fig-arm-r"><rect x="4.6" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-leg fig-leg-l"><rect x="-4" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g><g class="fig-leg fig-leg-r"><rect x="0.8" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g></g></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>مستني دوره</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <dl class="fields">
+<div><dt>المشروع</dt><dd>مساعد يقرأ صورة الفاتورة ويجهّز تسجيلها وربطها بـ<bdi>Odoo</bdi>، وبعدها يساعد في تجهيز القيود ومسير الرواتب للمراجعة. الفكرة تطبيق مساعد، مش شيت جديد.</dd></div>
+<div><dt>وصلنا لفين؟</dt><dd>اتفقنا على الفكرة بعد الفيلم. الربط مع <bdi>Odoo</bdi> لسه مش متأكد.</dd></div>
+<div class="next"><dt>الخطوة الجاية</dt><dd>بعد الفيلم، نجرّب فاتورة وهمية عشان نراجع الاستخراج. قبل أي ربط حقيقي، نتأكد من نسخة <bdi>Odoo</bdi> والصلاحيات وموافقة جهة العمل.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا أجهّز النموذج والمسودات، وإنت تراجع وتعتمد التسجيل والصرف.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>نبدأ الاختبار بأدوات مجانية؛ تكلفة الربط أو خطة <bdi>Odoo</bdi> مش محسومة.</dd></div>
+</dl>
+  </div>
+</details>
+
+<details class="room study" id="brand">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10M7.5 5l9 4"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٣</span><strong>مشروع البراند</strong></span>
+    <span class="status">فكرة للدراسة</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="brand" aria-haspopup="dialog" aria-label="افتح تقرير باحث السوق">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="شخص بيشتغل جوه الغرفة">
+  <defs>
+    <linearGradient id="wall-brand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe9de"/><stop offset="1" stop-color="#e6ded0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-brand)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="36" y="44" width="16" height="14" rx="1.5" fill="#c9a97c" stroke="#a8875f"/><rect x="54" y="48" width="13" height="10" rx="1.5" fill="#d8bf99" stroke="#a8875f"/><rect class="screen-bar" x="60" y="30" width="14" height="20" rx="2" fill="#25332f"/><rect x="62" y="34" width="10" height="2" rx="1" fill="#9ec4ba"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(124,48)"><g class="fig-walk"><g class="fig-bob"><circle cx="0" cy="4" r="4.6" fill="#c98f6a"/><path d="M-5.4 10h10.8l1.8 13h-14.4z" fill="#2f6b60"/><g class="fig-arm fig-arm-l"><rect x="-7" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-arm fig-arm-r"><rect x="4.6" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-leg fig-leg-l"><rect x="-4" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g><g class="fig-leg fig-leg-r"><rect x="0.8" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g></g></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>بيبص في الأرقام</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <dl class="fields">
+<div><dt>المشروع</dt><dd>مشروع لبيع منتج ملموس أونلاين في البداية، مع دراسة السوق في نجران ومصر. من الأفكار اللي اتناقشت: براند متكامل للتجميل والعناية.</dd></div>
+<div><dt>وصلنا لفين؟</dt><dd>لسه ما اخترناش المنتج الأول ولا سوق البداية. مفيش قرار شراء أو إطلاق.</dd></div>
+<div class="next"><dt>الخطوة الجاية</dt><dd>لما تيجي أولوية المشروع، نحدد سقف الميزانية ونقارن الطلب والتكاليف الفعلية قبل اختيار أول منتج.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا أبحث وأقارن الأرقام والمتطلبات، وإنت تختار الاتجاه والميزانية وتعتمد أي التزام.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>نبدأ البحث والمقارنة بأدوات مجانية. تكلفة العينات والتصنيع والتسجيل لسه محتاجة تحقق.</dd></div>
+</dl>
+  </div>
+</details>
+
+<details class="room vacant" id="future-4">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1" stroke-dasharray="2 3"/><path d="M8 12h8m-4-4v8"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٤</span><strong>غرفة فاضية</strong></span>
+    <span class="status">لمشروع جديد</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="future-4" aria-haspopup="dialog" aria-label="افتح تقرير شخص مستني">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="غرفة فاضية من غير حد شغّال">
+  <defs>
+    <linearGradient id="wall-future-4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eeeae3"/><stop offset="1" stop-color="#e5e0d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-future-4)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="40" y="46" width="30" height="12" rx="2" fill="#25332f" opacity=".25"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(160,56)" opacity=".5"><g class="fig-idle"><circle cx="0" cy="4" r="4.4" fill="#b99a80"/><path d="M-5 10h10l1.6 12h-13.2z" fill="#a9b3b0"/><path d="M-3.4 22h3l-.6 12h-2.6zM1 22h3l.6 12h-2.6z" fill="#7d8a87"/></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>فاضي</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+  </div>
+</details>
+
+<details class="room vacant" id="future-5">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1" stroke-dasharray="2 3"/><path d="M8 12h8m-4-4v8"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٥</span><strong>غرفة فاضية</strong></span>
+    <span class="status">لمشروع جديد</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="future-5" aria-haspopup="dialog" aria-label="افتح تقرير شخص مستني">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="غرفة فاضية من غير حد شغّال">
+  <defs>
+    <linearGradient id="wall-future-5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eeeae3"/><stop offset="1" stop-color="#e5e0d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-future-5)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="40" y="46" width="30" height="12" rx="2" fill="#25332f" opacity=".25"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(160,56)" opacity=".5"><g class="fig-idle"><circle cx="0" cy="4" r="4.4" fill="#b99a80"/><path d="M-5 10h10l1.6 12h-13.2z" fill="#a9b3b0"/><path d="M-3.4 22h3l-.6 12h-2.6zM1 22h3l.6 12h-2.6z" fill="#7d8a87"/></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>فاضي</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+  </div>
+</details>
+
+<details class="room vacant" id="future-6">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1" stroke-dasharray="2 3"/><path d="M8 12h8m-4-4v8"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٦</span><strong>غرفة فاضية</strong></span>
+    <span class="status">لمشروع جديد</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="future-6" aria-haspopup="dialog" aria-label="افتح تقرير شخص مستني">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="غرفة فاضية من غير حد شغّال">
+  <defs>
+    <linearGradient id="wall-future-6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eeeae3"/><stop offset="1" stop-color="#e5e0d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-future-6)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="40" y="46" width="30" height="12" rx="2" fill="#25332f" opacity=".25"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(160,56)" opacity=".5"><g class="fig-idle"><circle cx="0" cy="4" r="4.4" fill="#b99a80"/><path d="M-5 10h10l1.6 12h-13.2z" fill="#a9b3b0"/><path d="M-3.4 22h3l-.6 12h-2.6zM1 22h3l.6 12h-2.6z" fill="#7d8a87"/></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>فاضي</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+  </div>
+</details>
+  </div>
+
+  <div class="rule">
+    <h3>قاعدة الشغل</h3>
+    <p>مهمة واحدة في كل مرة. الفيلم الأول، وبعده مساعد المحاسبة. بنبدأ بالمتاح مجانًا، وأي صرف أو التزام بعد موافقتك.</p>
+  </div>
+
+  <p class="closing">حالة المشاريع في ١٢ ديسمبر ٢٠٢٦. المكتب لوحة لتنظيم الشغل، مش شركة مسجّلة.</p>
+  <p class="foot">بيفتح من غير تسجيل، وبيشتغل من غير نت بعد أول فتح.</p>
+</div>
+
+<div class="report" id="report-film" role="dialog" aria-modal="true" aria-labelledby="report-title-film" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-film">تقرير المخرج</strong><span>الإخراج والمونتاج والترجمة · الصفر الأخير</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا ماسك فيلم «الصفر الأخير»: فيلم جاسوسية قصير بمشاهد سينمائية وحوار إنجليزي وترجمة عربية.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>خلّصت نسخة الفصل الرابع وبعتها لرمضان يراجعها. الفصل الخامس لسه ما بدأش.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>مستني اعتماد الفصل الرابع. أول ما يوصل، أبدأ الفصل الخامس بالترتيب.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا الإخراج والمونتاج والترجمة، ورمضان بيراجع ويعتمد الفصول.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>بشتغل بالأدوات المجانية والرصيد المجاني المتاح للإنتاج. أي خيار مدفوع بيستنى موافقة رمضان الأول.</dd></div>
+    </dl>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-accounting" role="dialog" aria-modal="true" aria-labelledby="report-title-accounting" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-accounting">تقرير مساعد المحاسبة</strong><span>قراءة الفواتير وتجهيز القيود · مساعد المحاسبة الذكي</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا مساعد المحاسبة: أقرا صورة الفاتورة، أجهّز تسجيلها وأربطها بـ<bdi>Odoo</bdi>، وبعدها أساعد في تجهيز القيود ومسير الرواتب للمراجعة. أنا تطبيق مساعد، مش شيت جديد.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>الفكرة متفق عليها وشغلي يبدأ بعد الفيلم. الربط مع <bdi>Odoo</bdi> لسه مش متأكد.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>أول ما الفيلم يخلص، بنجرّب فاتورة وهمية عشان نراجع الاستخراج. وقبل أي ربط حقيقي، نتأكد من نسخة <bdi>Odoo</bdi> والصلاحيات وموافقة جهة العمل.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا أجهّز النموذج والمسودات، ورمضان يراجع ويعتمد التسجيل والصرف.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>هبدأ الاختبار بأدوات مجانية؛ تكلفة الربط أو خطة <bdi>Odoo</bdi> مش محسومة.</dd></div>
+    </dl>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-brand" role="dialog" aria-modal="true" aria-labelledby="report-title-brand" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-brand">تقرير باحث السوق</strong><span>البحث والمقارنة · مشروع البراند</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا شغّال على مشروع البراند: بيع منتج ملموس أونلاين في البداية، مع دراسة السوق في نجران ومصر. من الأفكار اللي اتناقشت: براند متكامل للتجميل والعناية.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>لسه ما اخترناش المنتج الأول ولا سوق البداية، ومفيش قرار شراء أو إطلاق.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>لما المشروع يبقى أولوية، بنحدد سقف الميزانية ونقارن الطلب والتكاليف الفعلية قبل اختيار أول منتج.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا أبحث وأقارن الأرقام والمتطلبات، ورمضان يختار الاتجاه والميزانية ويعتمد أي التزام.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>ببدأ البحث والمقارنة بأدوات مجانية. تكلفة العينات والتصنيع والتسجيل لسه محتاجة تحقق.</dd></div>
+    </dl>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-future-4" role="dialog" aria-modal="true" aria-labelledby="report-title-future-4" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-future-4">تقرير شخص مستني</strong><span>لسه من غير مشروع · غرفة فاضية</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا لسه من غير مشروع. الغرفة دي فاضية ومستنية فكرة.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>مافيش شغل بدأ هنا، ولا ميزانية ولا قرار.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة، وأبدأ أنا فيها.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
+    </dl>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-future-5" role="dialog" aria-modal="true" aria-labelledby="report-title-future-5" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-future-5">تقرير شخص مستني</strong><span>لسه من غير مشروع · غرفة فاضية</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا لسه من غير مشروع. الغرفة دي فاضية ومستنية فكرة.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>مافيش شغل بدأ هنا، ولا ميزانية ولا قرار.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة، وأبدأ أنا فيها.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
+    </dl>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-future-6" role="dialog" aria-modal="true" aria-labelledby="report-title-future-6" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-future-6">تقرير شخص مستني</strong><span>لسه من غير مشروع · غرفة فاضية</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا لسه من غير مشروع. الغرفة دي فاضية ومستنية فكرة.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>مافيش شغل بدأ هنا، ولا ميزانية ولا قرار.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة، وأبدأ أنا فيها.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
+    </dl>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      });
+    }
+
+    var box = document.getElementById('install');
+    var text = document.getElementById('install-text');
+    var btn = document.getElementById('install-btn');
+    var dismiss = document.getElementById('install-dismiss');
+    var deferred = null;
+
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var closed = false;
+    try { closed = localStorage.getItem('office-install-dismissed') === '1'; } catch (e) {}
+
+    function showInstall() {
+      if (standalone || closed) return;
+      box.classList.add('show');
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      btn.hidden = false;
+      showInstall();
+    });
+
+    window.addEventListener('appinstalled', function () {
+      box.classList.remove('show');
+      try { localStorage.setItem('office-install-dismissed', '1'); } catch (e) {}
+    });
+
+    btn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; box.classList.remove('show'); });
+    });
+
+    dismiss.addEventListener('click', function () {
+      box.classList.remove('show');
+      try { localStorage.setItem('office-install-dismissed', '1'); } catch (e) {}
+    });
+
+    if (isIOS && !standalone) {
+      btn.hidden = true;
+      text.textContent = 'تحب تحطه على شاشة موبايلك؟ من سفاري اضغط زر المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».';
+      showInstall();
+    }
+
+    // worker reports
+    var openReport = null;
+    var lastFocus = null;
+
+    function closeReport() {
+      if (!openReport) return;
+      openReport.hidden = true;
+      openReport = null;
+      document.body.classList.remove('locked');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      lastFocus = null;
+    }
+
+    document.addEventListener('click', function (event) {
+      var trigger = event.target.closest ? event.target.closest('[data-report]') : null;
+      if (trigger) {
+        event.preventDefault();
+        var target = document.getElementById('report-' + trigger.getAttribute('data-report'));
+        if (!target) return;
+        closeReport();
+        lastFocus = trigger;
+        openReport = target;
+        target.hidden = false;
+        document.body.classList.add('locked');
+        var closer = target.querySelector('[data-close]');
+        if (closer) closer.focus();
+        return;
+      }
+      if (event.target.closest && event.target.closest('[data-close]')) {
+        event.preventDefault();
+        closeReport();
+        return;
+      }
+      if (openReport && event.target === openReport) closeReport();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeReport();
+    });
+  })();
+</script>
+
+</body>
+</html>
