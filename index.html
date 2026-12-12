@@ -166,36 +166,34 @@
   }
 
 .office-scene{position:relative;margin:0 0 .9rem;border-radius:20px;overflow:hidden;background:#0c1012;box-shadow:0 16px 44px rgba(18,33,31,.34);animation:pushin 1.9s cubic-bezier(.22,.61,.36,1) both}
-.building{display:flex;flex-direction:column;gap:3px;padding:3px;background:#0b0f10}
-.floor{position:relative;overflow:hidden;aspect-ratio:420/236;background:#0f1416;cursor:pointer;border-radius:3px;-webkit-tap-highlight-color:transparent}
-.floor-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.floor-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,16,18,.34) 0%,rgba(12,16,18,0) 34%,rgba(12,16,18,.12) 74%,rgba(12,16,18,.52) 100%),radial-gradient(120% 80% at 70% 20%,rgba(255,196,132,.16),rgba(255,196,132,0) 62%)}
-.door{position:absolute;top:0;bottom:0;left:0;width:100%;pointer-events:none;background:linear-gradient(90deg,rgba(196,224,220,.16),rgba(196,224,220,.05) 40%,rgba(196,224,220,.14));box-shadow:inset 0 0 0 1px rgba(226,240,236,.22);transition:transform .85s cubic-bezier(.4,.05,.2,1),opacity .85s ease}
-.floor.is-open .door{transform:translateX(104%);opacity:.2}
-.floor:active .door{background:linear-gradient(90deg,rgba(255,214,160,.3),rgba(255,214,160,.12))}
-.floor:focus-within{outline:2px solid #ffd9a0;outline-offset:-2px}
-.floor-label{position:absolute;top:.4rem;right:.45rem;padding:.16rem .5rem;border-radius:999px;background:rgba(10,15,16,.8);border:1px solid rgba(244,241,234,.28);color:#f6f1e6;font-size:.63rem;font-weight:600;white-space:nowrap;pointer-events:none;backdrop-filter:blur(4px)}
-.hotspot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:1.5px solid rgba(255,222,176,.85);box-shadow:0 0 0 5px rgba(255,222,176,.12),0 2px 10px rgba(0,0,0,.35);pointer-events:none;animation:hotring 3.6s ease-out infinite}
-.hotspot::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#ffe0b4;box-shadow:0 0 8px rgba(255,214,150,.8)}
-.vacant{display:flex;gap:3px}
-.vacant button{flex:1;display:flex;flex-direction:column;align-items:center;gap:.05rem;padding:.42rem .2rem;border:1px dashed rgba(200,190,170,.34);border-radius:4px;background:#111719;color:#cfc7b6;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.vacant .vno{font-size:.66rem;font-weight:600}
-.vacant .vstate{font-size:.56rem;opacity:.66}
+.building{position:relative;aspect-ratio:9/16;background:#0b0f10;overflow:hidden}
+.scene-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02)}
+.scene-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,13,15,.42) 0%,rgba(9,13,15,.06) 9%,rgba(9,13,15,0) 26%,rgba(9,13,15,.02) 68%,rgba(9,13,15,.34) 92%,rgba(9,13,15,.62) 100%),radial-gradient(130% 70% at 72% 12%,rgba(255,196,132,.14),rgba(255,196,132,0) 60%)}
+.floor{position:absolute;overflow:hidden;cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent;background:transparent;transition:box-shadow .3s ease}
+.floor::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(226,240,236,.2);transition:box-shadow .35s ease,background .35s ease}
+.floor:active::before,.floor.is-open::before{box-shadow:inset 0 0 0 1.5px rgba(255,214,160,.62);background:rgba(255,214,160,.05)}
+.door{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(196,224,220,.14),rgba(196,224,220,.03) 42%,rgba(196,224,220,.12));box-shadow:inset 0 0 0 1px rgba(226,240,236,.16);border-radius:6px;transition:transform .85s cubic-bezier(.4,.05,.2,1),opacity .85s ease}
+.floor.is-open .door{transform:translateX(106%);opacity:.16}
+.floor-label{position:absolute;top:.22rem;right:.3rem;padding:.13rem .46rem;border-radius:999px;background:rgba(10,15,16,.78);border:1px solid rgba(244,241,234,.26);color:#f6f1e6;font-size:.58rem;font-weight:600;white-space:nowrap;pointer-events:none;backdrop-filter:blur(4px);max-width:calc(100% - .6rem);overflow:hidden;text-overflow:ellipsis}
+.hotspot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid rgba(255,222,176,.85);box-shadow:0 0 0 5px rgba(255,222,176,.12),0 2px 10px rgba(0,0,0,.35);pointer-events:none;animation:hotring 3.6s ease-out infinite}
+.hotspot::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ffe0b4;box-shadow:0 0 8px rgba(255,214,150,.8)}
+.vacant{position:absolute;top:.3rem;left:.3rem;right:.3rem;display:flex;gap:.25rem;z-index:3}
+.vacant button{flex:1;display:flex;flex-direction:column;align-items:center;gap:.02rem;padding:.24rem .12rem;border:1px dashed rgba(200,190,170,.3);border-radius:6px;background:rgba(10,15,16,.5);color:#cfc7b6;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(3px)}
+.vacant .vno{font-size:.6rem;font-weight:600}
+.vacant .vstate{font-size:.5rem;opacity:.62}
 .vacant button:active{background:rgba(255,214,160,.9);color:#12211f}
-.ceo{position:relative;overflow:hidden;aspect-ratio:2/1;border-radius:4px}
-.ceo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.02) brightness(.98)}
-.ceo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,14,16,.5) 0%,rgba(10,14,16,0) 40%,rgba(10,14,16,.28) 100%),radial-gradient(80% 70% at 50% 78%,rgba(255,186,110,.22),rgba(255,186,110,0) 70%)}
-.ceo-plate{position:absolute;left:50%;bottom:.55rem;transform:translateX(-50%);padding:.2rem .62rem;border-radius:999px;background:rgba(10,14,16,.72);border:1px solid rgba(255,206,146,.5);color:#f8e8cc;font-size:.63rem;font-weight:600;white-space:nowrap;z-index:2}
-.office-scene[data-tod="day"] .floor-grade{background:linear-gradient(180deg,rgba(14,20,24,.2) 0%,rgba(14,20,24,0) 36%,rgba(14,20,24,.08) 76%,rgba(14,20,24,.42) 100%),radial-gradient(120% 80% at 70% 16%,rgba(255,244,220,.24),rgba(255,244,220,0) 64%)}
-.office-scene[data-tod="day"] .floor-video{filter:brightness(1.14) saturate(1.04)}
-.office-scene[data-tod="night"] .floor-video{filter:brightness(.94) saturate(.96)}
-.office-scene[data-tod="day"] .ceo img{filter:brightness(1.06)}
-.room-crop{display:block;width:100%;aspect-ratio:420/236;background-size:cover;background-position:center;background-color:#141a1c}
-@keyframes pushin{from{transform:scale(1.055);opacity:.55}to{transform:scale(1);opacity:1}}
-@keyframes hotring{0%{transform:scale(.84);opacity:.92}70%{transform:scale(1.22);opacity:.16}100%{transform:scale(1.22);opacity:0}}
+.ceo{position:absolute;left:0;right:0;bottom:.35rem;display:flex;justify-content:center;pointer-events:none;z-index:3}
+.ceo-plate{padding:.22rem .7rem;border-radius:999px;background:rgba(10,14,16,.7);border:1px solid rgba(255,206,146,.48);color:#f8e8cc;font-size:.62rem;font-weight:600;white-space:nowrap;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.sound{position:absolute;left:.4rem;bottom:.35rem;z-index:4;display:flex;align-items:center;gap:.22rem;padding:.26rem .5rem;border-radius:999px;border:1px solid rgba(244,241,234,.24);background:rgba(10,14,16,.62);color:#e9e2d3;font-family:inherit;font-size:.56rem;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}
+.sound[aria-pressed="false"]{opacity:.72}
+.sound-ico{font-size:.66rem;line-height:1}
+.office-scene[data-tod="day"] .scene-grade{background:linear-gradient(180deg,rgba(12,18,22,.3) 0%,rgba(12,18,22,.02) 10%,rgba(12,18,22,0) 28%,rgba(12,18,22,.02) 70%,rgba(12,18,22,.3) 94%),radial-gradient(130% 70% at 70% 10%,rgba(255,244,220,.22),rgba(255,244,220,0) 62%)}
+.office-scene[data-tod="day"] .scene-video{filter:brightness(1.16) saturate(1.03)}
+.office-scene[data-tod="night"] .scene-video{filter:brightness(.95) saturate(.98)}
 @media (prefers-reduced-motion: reduce){
   .office-scene{animation:none}
   .hotspot{animation:none}
+  .door{transition:none}
 }
 
 </style>
@@ -207,43 +205,35 @@
 
   <div class="office-scene" id="office-scene">
   <div class="building">
-<div class="floor" data-report="brand">
-      <video class="floor-video" src="./v/brand.mp4" poster="./v/brand.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
-      <span class="floor-grade" aria-hidden="true"></span>
+    <video class="scene-video" src="./scene.mp4" poster="./scene.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <span class="scene-grade" aria-hidden="true"></span>
+<div class="floor" data-report="brand" style="left:4%;top:13%;width:45%;height:24%">
       <span class="door" aria-hidden="true"></span>
       <span class="floor-label">مشروع البراند</span>
-      <span class="hotspot" aria-hidden="true" style="left:55%;top:58%"></span>
+      <span class="hotspot" aria-hidden="true" style="left:82%;top:52%"></span>
     </div>
-<div class="floor" data-report="invoices">
-      <video class="floor-video" src="./v/invoices.mp4" poster="./v/invoices.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
-      <span class="floor-grade" aria-hidden="true"></span>
+<div class="floor" data-report="invoices" style="left:51%;top:13%;width:45%;height:24%">
       <span class="door" aria-hidden="true"></span>
       <span class="floor-label">مساعد الفواتير</span>
-      <span class="hotspot" aria-hidden="true" style="left:62%;top:66%"></span>
+      <span class="hotspot" aria-hidden="true" style="left:34%;top:50%"></span>
     </div>
-<div class="floor" data-report="accounting">
-      <video class="floor-video" src="./v/accounting.mp4" poster="./v/accounting.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
-      <span class="floor-grade" aria-hidden="true"></span>
+<div class="floor" data-report="accounting" style="left:4%;top:40%;width:45%;height:25%">
       <span class="door" aria-hidden="true"></span>
       <span class="floor-label">مساعد المحاسبة الذكي</span>
-      <span class="hotspot" aria-hidden="true" style="left:38%;top:58%"></span>
+      <span class="hotspot" aria-hidden="true" style="left:88%;top:56%"></span>
     </div>
-<div class="floor" data-report="film">
-      <video class="floor-video" src="./v/film.mp4" poster="./v/film.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
-      <span class="floor-grade" aria-hidden="true"></span>
+<div class="floor" data-report="film" style="left:51%;top:40%;width:45%;height:25%">
       <span class="door" aria-hidden="true"></span>
       <span class="floor-label">الصفر الأخير</span>
-      <span class="hotspot" aria-hidden="true" style="left:30%;top:60%"></span>
+      <span class="hotspot" aria-hidden="true" style="left:40%;top:48%"></span>
     </div>
     <div class="vacant">
       <button type="button" data-report="future-5"><span class="vno">غرفة ٥</span><span class="vstate">فاضية</span></button>
       <button type="button" data-report="future-6"><span class="vno">غرفة ٦</span><span class="vstate">فاضية</span></button>
       <button type="button" data-report="future-7"><span class="vno">غرفة ٧</span><span class="vstate">فاضية</span></button>
     </div>
-    <div class="ceo">
-      <img src="./ceo.jpg" alt="" aria-hidden="true">
-      <span class="ceo-plate">مكتب رمضان · المدير التنفيذي</span>
-    </div>
+    <div class="ceo"><span class="ceo-plate">مكتب رمضان · المدير التنفيذي</span></div>
+    <button type="button" class="sound" id="sound-btn" aria-pressed="true"><span class="sound-ico" aria-hidden="true">🔊</span><span class="sound-txt">صوت المكتب</span></button>
   </div>
 </div>
 
@@ -886,31 +876,88 @@
     });
   })();
 
-  // ---- scene life: play what is on screen, light follows his time of day ----
+  // ---- scene life: one clip plays while it is on screen, light follows his hour ----
   (function () {
     var scene = document.getElementById('office-scene');
     if (!scene) return;
     var hour = new Date().getHours();
     scene.setAttribute('data-tod', (hour >= 6 && hour < 18) ? 'day' : 'night');
-    var vids = [].slice.call(scene.querySelectorAll('video'));
+    var vid = scene.querySelector('.scene-video');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { vids.forEach(function (v) { v.pause(); }); return; }
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          var v = entry.target;
-          if (entry.isIntersecting) {
-            var p = v.play();
-            if (p && p.catch) p.catch(function () {});
-          } else {
-            v.pause();
-          }
-        });
-      }, { rootMargin: '90px', threshold: 0.12 });
-      vids.forEach(function (v) { io.observe(v); });
-    } else {
-      vids.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+    function playVid() { if (!vid || reduce) return; var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+    function pauseVid() { if (vid) vid.pause(); }
+    if (!reduce) {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { playVid(); } else { pauseVid(); } });
+        }, { rootMargin: '120px', threshold: 0.08 }).observe(vid);
+      } else { playVid(); }
     }
+
+    // ---- office ambience: quiet loop, starts on his first touch, mute remembered ----
+    var soundBtn = document.getElementById('sound-btn');
+    var ico = soundBtn ? soundBtn.querySelector('.sound-ico') : null;
+    var amb = new Audio('./amb.mp3');
+    amb.loop = true;
+    amb.preload = 'none';
+    amb.volume = 0;
+    var TARGET = 0.26;
+    var want = true;
+    try { want = window.localStorage.getItem('office-amb') !== 'off'; } catch (e) {}
+    var started = false;
+    var fade = null;
+
+    function paint() {
+      if (!soundBtn) return;
+      soundBtn.setAttribute('aria-pressed', want ? 'true' : 'false');
+      if (ico) ico.textContent = want ? '🔊' : '🔇';
+      soundBtn.setAttribute('aria-label', want ? 'اقفل صوت المكتب' : 'شغّل صوت المكتب');
+    }
+
+    function fadeTo(to) {
+      if (fade) clearInterval(fade);
+      var step = to > amb.volume ? 0.02 : -0.03;
+      fade = setInterval(function () {
+        var v = amb.volume + step;
+        if ((step > 0 && v >= to) || (step < 0 && v <= to)) { v = to; clearInterval(fade); fade = null; }
+        amb.volume = Math.max(0, Math.min(1, v));
+        if (v <= 0 && to === 0) amb.pause();
+      }, 60);
+    }
+
+    function startAmb() {
+      if (!want || started) return;
+      started = true;
+      var p = amb.play();
+      if (p && p.then) {
+        p.then(function () { fadeTo(TARGET); }).catch(function () { started = false; });
+      } else { fadeTo(TARGET); }
+    }
+
+    function stopAmb() { if (fade) { clearInterval(fade); fade = null; } amb.pause(); }
+
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, startAmb, { once: true, passive: true });
+    });
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        want = !want;
+        try { window.localStorage.setItem('office-amb', want ? 'on' : 'off'); } catch (err) {}
+        paint();
+        if (want) { started = false; startAmb(); } else { stopAmb(); }
+      });
+    }
+
+    // silence while a worker report is open, back when it closes
+    new MutationObserver(function () {
+      if (document.body.classList.contains('locked')) { stopAmb(); }
+      else if (want && started) { var p = amb.play(); if (p && p.catch) p.catch(function () {}); fadeTo(TARGET); }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    paint();
   })();
 </script>
 
