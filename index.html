@@ -115,13 +115,31 @@
   .report-fields>div:first-child{border-top:none}
   .report-fields dt{color:var(--ink-2);font-size:.74rem;font-weight:600}
   .report-fields dd{margin:.1rem 0 0;font-size:.9rem;line-height:1.75}
-  .report-foot{margin:.5rem 0 0;color:#8b9694;font-size:.74rem}
+  .report-order{margin:.7rem 0 0;width:100%;font:inherit;font-size:.85rem;font-weight:600;color:#fff;background:var(--teal);border:0;border-radius:9px;padding:.55rem .8rem;cursor:pointer}
+  .report-sign{margin:.6rem 0 0;font-size:.86rem;font-weight:600;color:#3d4f4b}
+  .report-foot{margin:.2rem 0 0;color:#8b9694;font-size:.74rem}
   body.locked{overflow:hidden}
   @keyframes pop{from{opacity:.5;transform:translateY(6px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){
     .fig-walk,.fig-bob,.fig-arm,.fig-leg,.fig-idle,.screen-bar,.rec,.dot{animation:none !important}
     .report-card{animation:none}
   }
+  .room-index{border:1px solid var(--hairline);border-radius:12px;background:var(--card);margin:0 0 1.1rem;padding:0 .6rem}
+  .room-index>summary{list-style:none;cursor:pointer;padding:.7rem .2rem;font-weight:600;font-size:.92rem}
+  .room-index>summary::-webkit-details-marker{display:none}
+  .room-index>summary::after{content:"+";float:left;color:var(--ink-2);font-weight:600}
+  .room-index[open]>summary::after{content:"–"}
+  .room-index .rooms{margin-top:.2rem}
+  .cmd{margin:.2rem .2rem .5rem;padding:.6rem .7rem;border:1px solid #cddcd6;background:#f2f7f4;border-radius:10px}
+  .cmd-label{display:block;font-size:.76rem;font-weight:700;color:#2f4b45;margin-bottom:.35rem}
+  .cmd-input{width:100%;font:inherit;font-size:.88rem;line-height:1.6;padding:.5rem .6rem;border:1px solid #b9ccc5;border-radius:8px;background:#fffdf9;color:var(--ink);resize:vertical;min-height:52px}
+  .cmd-input:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .cmd-row{display:flex;gap:.45rem;margin-top:.45rem}
+  .cmd-send,.cmd-copy{font:inherit;font-size:.82rem;font-weight:600;border-radius:8px;padding:.5rem .8rem;cursor:pointer;border:1px solid transparent}
+  .cmd-send{background:var(--teal);color:#fff;flex:1}
+  .cmd-copy{background:#fffdf9;color:#2f4b45;border-color:#b9ccc5}
+  .cmd-status{margin:.4rem 0 0;font-size:.76rem;font-weight:600;color:#2f6b60;min-height:1em}
+  .cmd-note{margin:.45rem 0 0;font-size:.7rem;line-height:1.6;color:#7b8783}
   .rule{background:var(--card);border:1px solid var(--hairline);border-radius:12px;padding:.8rem .9rem;margin:0 0 1rem}
   .rule h3{margin:0 0 .25rem;font-size:.92rem;font-weight:700}
   .rule p{margin:0;color:var(--ink-2);font-size:.88rem}
@@ -146,6 +164,67 @@
     .status{font-size:.64rem;padding-inline:.28rem}
     .scene-hint{font-size:.6rem}
   }
+
+.office-scene{position:relative;margin:0 0 .7rem;border-radius:16px;overflow:hidden;background:#15191a;box-shadow:0 12px 34px rgba(18,33,31,.26)}
+.office-svg{display:block;width:100%;height:auto}
+.scene-chip{position:absolute;display:inline-flex;align-items:center;gap:.28rem;padding:.16rem .48rem;border-radius:999px;background:rgba(16,24,23,.72);border:1px solid rgba(244,241,234,.26);color:#f4f1ea;font-size:.64rem;font-weight:600;line-height:1.55;cursor:pointer;white-space:nowrap}
+.scene-chip .dot{width:5px;height:5px;border-radius:50%;background:#7fd1b4;animation:pulse 2s ease-in-out infinite}
+.scene-chip.r{right:3.6%}
+.scene-chip.l19{left:19%;transform:translateX(-50%)}
+.scene-chip.l52{left:52%;transform:translateX(-50%)}
+.scene-chip.l82{left:82%;transform:translateX(-50%)}
+.scene-chip.c0{top:8.4%}
+.scene-chip.c1{top:8.4%}
+.scene-chip.c2{top:8.4%}
+.scene-chip.c3{top:24.8%}
+.scene-chip.c4{top:41.2%}
+.scene-chip.c5{top:57.6%}
+.scene-chip.c6{top:74%}
+.scene-chip.c7{top:90.4%;background:rgba(16,24,23,.55);font-weight:500;font-size:.6rem}
+.scene-chip:active{background:rgba(255,214,160,.92);color:#12211f}
+.room-hit{cursor:pointer}
+.room-hit:active rect{fill:rgba(255,214,160,.09)}
+.room-hit:focus-visible rect{fill:rgba(255,214,160,.12);stroke:#ffd9a0;stroke-width:1.6}
+.name-svg{font-size:5.6px;fill:#e8dcc6;font-family:inherit}
+.ceo-svg{font-size:10px;font-weight:700;letter-spacing:.09em;fill:#f4f1ea;font-family:inherit}
+.fig-bob{animation:bob 3.4s ease-in-out infinite}
+.fig-sway{transform-origin:0 0;animation:swayfig 5.2s ease-in-out infinite}
+.fig-step{animation:stepbob .9s ease-in-out infinite}
+.arm-type{transform-origin:5.6px -22px;animation:type 1.35s ease-in-out infinite}
+.arm-gesture{transform-origin:6.8px -22px;animation:gesture 4.6s ease-in-out infinite}
+.arm-sw{transform-origin:4.4px -22px;animation:swing .9s ease-in-out infinite}
+.leg-f{transform-origin:0 -10px;animation:thigh .9s ease-in-out infinite}
+.leg-b{transform-origin:0 -10px;animation:thigh .9s ease-in-out infinite reverse}
+.shin-f{transform-origin:0 -4px;animation:shin .9s ease-in-out infinite reverse}
+.shin-b{transform-origin:0 -4px;animation:shin .9s ease-in-out infinite}
+.walk-x{animation:walk 22s cubic-bezier(.45,0,.55,1) infinite}
+.screen-bar{transform-box:fill-box;transform-origin:0 50%;animation:typebar 4.6s ease-in-out infinite}
+.rec{animation:blink 1.6s steps(1,end) infinite}
+.plant{transform-box:fill-box;transform-origin:50% 100%;animation:plantsway 7s ease-in-out infinite}
+.lamp-glow{animation:glow 5.5s ease-in-out infinite}
+.pool{animation:glow 6.5s ease-in-out infinite}
+.mote{animation:mote 18s linear infinite}
+.drift{animation:drift 26s ease-in-out infinite alternate}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes swayfig{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+@keyframes stepbob{0%,100%{transform:translateY(0)}25%{transform:translateY(-1.6px)}50%{transform:translateY(0)}75%{transform:translateY(-1.6px)}}
+@keyframes type{0%,100%{transform:rotate(-10deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
+@keyframes gesture{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}}
+@keyframes swing{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(16deg)}}
+@keyframes thigh{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes shin{0%,100%{transform:rotate(-6deg)}30%{transform:rotate(-26deg)}60%{transform:rotate(0deg)}}
+@keyframes walk{0%{transform:translateX(0)}42%{transform:translateX(84px)}50%{transform:translateX(84px)}92%{transform:translateX(0)}100%{transform:translateX(0)}}
+@keyframes typebar{0%,100%{transform:scaleX(.35)}55%{transform:scaleX(1)}}
+@keyframes blink{0%,58%{opacity:1}59%,100%{opacity:.18}}
+@keyframes plantsway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@keyframes glow{0%,100%{opacity:.14}50%{opacity:.34}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+@keyframes mote{0%{transform:translate(0,8px);opacity:0}15%{opacity:.35}75%{opacity:.25}100%{transform:translate(7px,-16px);opacity:0}}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(-2.5px,-2px)}}
+@media (prefers-reduced-motion:reduce){
+  .fig-bob,.fig-sway,.fig-step,.arm-type,.arm-gesture,.arm-sw,.leg-f,.leg-b,.shin-f,.shin-b,.walk-x,.screen-bar,.rec,.plant,.lamp-glow,.pool,.mote,.drift,.scene-chip .dot{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -153,13 +232,72 @@
   <h1>مكتب رمضان للمشاريع</h1>
   <p class="intro">مكتب افتراضي يجمع مشاريعك، وكل مشروع له غرفة تفتحها وتشوف هو فين وإيه الخطوة الجاية.</p>
 
-  <figure class="hero">
-    <div class="scene">
-      <img src="./hero.jpg" alt="تصوّر لمكتب مفتوح: مكتب المدير في المقدمة وغرف زجاجية للمشاريع في الخلف." width="1536" height="1024">
-      <span class="ceo-badge">CEO</span>
-    </div>
-    <figcaption>تصوّر للمكتب بالذكاء الاصطناعي</figcaption>
-  </figure>
+  <div class="office-scene" aria-label="مكتب رمضان: مشهد للمكتب من الداخل">
+<svg class="office-svg" viewBox="0 0 390 870" role="img" aria-label="مكتب مفتوح من أربعة أدوار: غرف فاضية في الأعلى، البراند، مساعد المحاسبة، مساعد الفواتير، الفيلم، ومكتب المدير في المقدمة">
+<defs>
+      <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2a3a"/><stop offset="1" stop-color="#7a4a33"/></linearGradient>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3c30"/><stop offset="1" stop-color="#2f271f"/></linearGradient>
+      <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#cfe0da" stop-opacity=".16"/><stop offset=".55" stop-color="#eaf1ec" stop-opacity=".04"/><stop offset="1" stop-color="#cfe0da" stop-opacity=".13"/>
+      </linearGradient>
+      <radialGradient id="pool"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".42"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="vig" cx=".5" cy=".45" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>
+      <linearGradient id="toplight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf95" stop-opacity=".22"/><stop offset="1" stop-color="#ffcf95" stop-opacity="0"/></linearGradient>
+      <linearGradient id="floorShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b7256" stop-opacity=".3"/><stop offset="1" stop-color="#8b7256" stop-opacity="0"/></linearGradient>
+    </defs>
+<rect x="0" y="0" width="390" height="870" fill="#15191a"/>
+<rect x="6" y="8" width="378" height="854" rx="16" fill="#1d1a17"/>
+<g class="drift">
+<rect x="8" y="8" width="374" height="34" fill="#241f1a"/>
+<rect x="8" y="40" width="374" height="2" fill="#3a322a"/>
+<g class="lamp"><rect x="95.3" y="42" width="1.4" height="18" fill="#6b5c47"/><path d="M90 60h12l-3 6h-6z" fill="#c9a45f"/><circle cx="96" cy="68" r="4.4" fill="#ffe0a8" opacity=".85"/><circle class="pool" cx="96" cy="90" r="24" fill="url(#pool)"/></g>
+<g class="lamp"><rect x="227.3" y="42" width="1.4" height="18" fill="#6b5c47"/><path d="M222 60h12l-3 6h-6z" fill="#c9a45f"/><circle cx="228" cy="68" r="4.4" fill="#ffe0a8" opacity=".85"/><circle class="pool" cx="228" cy="90" r="24" fill="url(#pool)"/></g>
+<g class="lamp"><rect x="329.3" y="42" width="1.4" height="14" fill="#6b5c47"/><path d="M324 56h12l-3 6h-6z" fill="#c9a45f"/><circle cx="330" cy="64" r="4.4" fill="#ffe0a8" opacity=".85"/><circle class="pool" cx="330" cy="86" r="24" fill="url(#pool)"/></g>
+<rect x="8" y="70" width="374" height="128" fill="#262119"/><rect x="20" y="78" width="110" height="104" rx="3" fill="#2b251d" stroke="#5a4f40" stroke-dasharray="4 4"/><ellipse cx="56.0" cy="191" rx="23.0" ry="3.4" fill="#000" opacity=".2"/><rect x="36" y="174" width="40" height="4" rx="1.6" fill="#b07a4d"/><rect x="36" y="178" width="40" height="2" fill="#8d5f3b"/><rect x="39" y="180" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="70.4" y="180" width="2.6" height="9" rx="1" fill="#8d5f3b"/><ellipse cx="54" cy="187" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="48" y="176" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="52.4" y="179.4" width="2" height="6" fill="#33403f"/><rect x="47" y="185" width="14" height="1.8" rx=".9" fill="#33403f"/><path d="M60 174 q10 -22 20 0 z" fill="#6b6154" opacity=".75"/><rect x="30" y="142" width="8" height="20" rx="2" fill="#3a332a"/><g class="room-hit" data-report="future-5" role="button" tabindex="0" aria-label="افتح تقرير الشخص المستني"><rect x="20" y="78" width="110" height="104" fill="transparent"/></g><rect x="148" y="78" width="110" height="104" rx="3" fill="#2b251d" stroke="#5a4f40" stroke-dasharray="4 4"/><ellipse cx="184.0" cy="191" rx="23.0" ry="3.4" fill="#000" opacity=".2"/><rect x="164" y="174" width="40" height="4" rx="1.6" fill="#b07a4d"/><rect x="164" y="178" width="40" height="2" fill="#8d5f3b"/><rect x="167" y="180" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="198.4" y="180" width="2.6" height="9" rx="1" fill="#8d5f3b"/><ellipse cx="182" cy="187" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="176" y="176" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="180.4" y="179.4" width="2" height="6" fill="#33403f"/><rect x="175" y="185" width="14" height="1.8" rx=".9" fill="#33403f"/><path d="M188 174 q10 -22 20 0 z" fill="#6b6154" opacity=".75"/><rect x="158" y="142" width="8" height="20" rx="2" fill="#3a332a"/><g class="room-hit" data-report="future-6" role="button" tabindex="0" aria-label="افتح تقرير الشخص المستني"><rect x="148" y="78" width="110" height="104" fill="transparent"/></g><rect x="276" y="78" width="92" height="104" rx="3" fill="#2b251d" stroke="#5a4f40" stroke-dasharray="4 4"/><ellipse cx="312.0" cy="191" rx="23.0" ry="3.4" fill="#000" opacity=".2"/><rect x="292" y="174" width="40" height="4" rx="1.6" fill="#b07a4d"/><rect x="292" y="178" width="40" height="2" fill="#8d5f3b"/><rect x="295" y="180" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="326.4" y="180" width="2.6" height="9" rx="1" fill="#8d5f3b"/><ellipse cx="310" cy="187" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="304" y="176" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="308.4" y="179.4" width="2" height="6" fill="#33403f"/><rect x="303" y="185" width="14" height="1.8" rx=".9" fill="#33403f"/><path d="M316 174 q10 -22 20 0 z" fill="#6b6154" opacity=".75"/><rect x="286" y="142" width="8" height="20" rx="2" fill="#3a332a"/><g class="room-hit" data-report="future-7" role="button" tabindex="0" aria-label="افتح تقرير الشخص المستني"><rect x="276" y="78" width="92" height="104" fill="transparent"/></g>
+<path d="M8 198 H382 L390 208 H0 Z" fill="url(#floorShine)" opacity=".55"/><rect x="8" y="198" width="374" height="11" fill="#2f2921"/><rect x="8" y="198" width="374" height="2.4" fill="#5b4d3d"/><rect x="8" y="207" width="374" height="2" fill="#241f1a"/>
+<rect x="8" y="212" width="374" height="128" fill="url(#wall)"/><rect x="8" y="212" width="374" height="128" fill="url(#toplight)"/><rect x="8" y="212" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="212" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="212" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="212" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="212" width="374" height="128" fill="url(#pool)" opacity=".45"/><rect x="20" y="222" width="104" height="60" rx="3" fill="url(#night)"/><path d="M24 278h12v-14h9v14h13v-24h10v24h14v-16h11v16h13" fill="#1c2a2c" opacity=".85"/><rect x="20" y="222" width="104" height="60" rx="3" fill="none" stroke="#6b5a48"/><rect x="136" y="226" width="56" height="36" rx="2" fill="#dfe4dc" opacity=".92"/><rect x="136" y="226" width="56" height="36" rx="2" fill="none" stroke="#8d9b95" stroke-width="1.2"/><path d="M141 254 l9 -7 l8 4 l10 -12 l9 5" fill="none" stroke="#3f6f63" stroke-width="1.6" stroke-linecap="round"/><rect x="141" y="231" width="20" height="2.4" rx="1.2" fill="#9aa8a2"/><rect x="206" y="246" width="20" height="42" rx="2" fill="#4a4238"/><rect x="209" y="250.0" width="14" height="10.0" rx="1.4" fill="#5b5245"/><rect x="213.0" y="253.0" width="6" height="1.4" rx=".7" fill="#8b8272"/><rect x="209" y="262.0" width="14" height="10.0" rx="1.4" fill="#5b5245"/><rect x="213.0" y="265.0" width="6" height="1.4" rx=".7" fill="#8b8272"/><rect x="209" y="274.0" width="14" height="10.0" rx="1.4" fill="#5b5245"/><rect x="213.0" y="277.0" width="6" height="1.4" rx=".7" fill="#8b8272"/><rect x="240" y="252" width="58" height="38" rx="3" fill="#4a4238"/><rect x="244" y="256" width="20" height="12" rx="1.4" fill="#c9a97c"/><rect x="266" y="258" width="16" height="10" rx="1.4" fill="#d8bf99"/><rect x="246" y="272" width="34" height="2.4" rx="1.2" fill="#7d7364"/><ellipse cx="323.0" cy="325" rx="26.0" ry="3.4" fill="#000" opacity=".2"/><rect x="300" y="308" width="46" height="4" rx="1.6" fill="#b07a4d"/><rect x="300" y="312" width="46" height="2" fill="#8d5f3b"/><rect x="303" y="314" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="340.4" y="314" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="314.5" y="291" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="316.5" y="294" width="10" height="2.2" rx="1.1" fill="#c9b48a"/><rect x="316.5" y="298" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="316.5" y="300.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="321.9" y="303" width="2.2" height="2" fill="#222c29"/><ellipse cx="320" cy="321" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="314" y="310" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="318.4" y="313.4" width="2" height="6" fill="#33403f"/><rect x="313" y="319" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="324.6" y="299" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(320,308) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#8a6f4f" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><g transform="translate(272,310) scale(0.92)"><g class="fig-sway"><circle cx="0" cy="-30" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -35.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.4 -24.6h12.8l1.8 15.4h-16.4z" fill="#a2785a" stroke="#2a2018" stroke-width=".5"/><rect x="-8.4" y="-23" width="2.8" height="12" rx="1.4" fill="#c9906b"/><g class="arm-gesture"><rect x="5.6" y="-23" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-4.6" y="-9.4" width="3.6" height="9.4" rx="1.6" fill="#37474a"/><rect x="1" y="-9.4" width="3.6" height="9.4" rx="1.6" fill="#2b383b"/></g></g><g class="plant" transform="translate(30,334) scale(1.0)"><rect x="-2.2" y="-7" width="4.4" height="11" rx="1.8" fill="#6f807b"/><circle cx="0" cy="-13" r="5.6" fill="#6f8f72"/><circle cx="-5.4" cy="-8.6" r="4.2" fill="#84a487"/><circle cx="5.2" cy="-9.6" r="3.8" fill="#5f7f68"/><rect x="-6.4" y="-3.4" width="12.8" height="7" rx="2.2" fill="#b58a63"/></g><rect x="18" y="218" width="250" height="108" rx="3" fill="url(#glassFill)"/><rect x="18" y="218" width="250" height="108" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M173.0 224 L103.0 320" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><g class="room-hit" data-report="brand" role="button" tabindex="0" aria-label="افتح تقرير باحث السوق"><rect x="8" y="212" width="374" height="128" fill="transparent"/></g>
+<path d="M8 340 H382 L390 350 H0 Z" fill="url(#floorShine)" opacity=".55"/><rect x="8" y="340" width="374" height="11" fill="#2f2921"/><rect x="8" y="340" width="374" height="2.4" fill="#5b4d3d"/><rect x="8" y="349" width="374" height="2" fill="#241f1a"/>
+<rect x="8" y="354" width="374" height="128" fill="url(#wall)"/><rect x="8" y="354" width="374" height="128" fill="url(#toplight)"/><rect x="8" y="354" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="354" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="354" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="354" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="354" width="374" height="128" fill="url(#pool)" opacity=".45"/><rect x="20" y="366" width="92" height="54" rx="3" fill="url(#night)"/><path d="M24 416h12v-14h9v14h13v-24h10v24h14v-16h11v16h13" fill="#1c2a2c" opacity=".85"/><rect x="20" y="366" width="92" height="54" rx="3" fill="none" stroke="#6b5a48"/><circle cx="136" cy="384" r="9" fill="#dfe4dc" opacity=".85"/><path d="M136 384v-6M136 384l4 3" stroke="#3f4a47" stroke-width="1.4" stroke-linecap="round"/><rect x="158" y="376" width="20" height="40" rx="2" fill="#4a4238"/><rect x="161" y="380.0" width="14" height="9.333333333333334" rx="1.4" fill="#5b5245"/><rect x="165.0" y="383.0" width="6" height="1.4" rx=".7" fill="#8b8272"/><rect x="161" y="391.3333333333333" width="14" height="9.333333333333334" rx="1.4" fill="#5b5245"/><rect x="165.0" y="394.3333333333333" width="6" height="1.4" rx=".7" fill="#8b8272"/><rect x="161" y="402.6666666666667" width="14" height="9.333333333333334" rx="1.4" fill="#5b5245"/><rect x="165.0" y="405.6666666666667" width="6" height="1.4" rx=".7" fill="#8b8272"/><ellipse cx="57.0" cy="471" rx="26.0" ry="3.4" fill="#000" opacity=".2"/><rect x="34" y="454" width="46" height="4" rx="1.6" fill="#b07a4d"/><rect x="34" y="458" width="46" height="2" fill="#8d5f3b"/><rect x="37" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="74.4" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="48.5" y="437" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="50.5" y="440" width="10" height="2.2" rx="1.1" fill="#9ec4ba"/><rect x="50.5" y="444" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="50.5" y="446.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="55.9" y="449" width="2.2" height="2" fill="#222c29"/><rect x="67" y="450.6" width="10" height="3.4" rx="1" fill="#e8e2d4"/><ellipse cx="54" cy="467" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="48" y="456" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="52.4" y="459.4" width="2" height="6" fill="#33403f"/><rect x="47" y="465" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="58.6" y="445" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(54,454) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#2f6b60" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><ellipse cx="143.0" cy="471" rx="26.0" ry="3.4" fill="#000" opacity=".2"/><rect x="120" y="454" width="46" height="4" rx="1.6" fill="#b07a4d"/><rect x="120" y="458" width="46" height="2" fill="#8d5f3b"/><rect x="123" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="160.4" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="134.5" y="437" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="136.5" y="440" width="10" height="2.2" rx="1.1" fill="#9ec4ba"/><rect x="136.5" y="444" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="136.5" y="446.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="141.9" y="449" width="2.2" height="2" fill="#222c29"/><rect x="153" y="450.6" width="10" height="3.4" rx="1" fill="#e8e2d4"/><ellipse cx="140" cy="467" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="134" y="456" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="138.4" y="459.4" width="2" height="6" fill="#33403f"/><rect x="133" y="465" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="144.6" y="445" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(140,454) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#3f6f63" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><ellipse cx="237.0" cy="471" rx="26.0" ry="3.4" fill="#000" opacity=".2"/><rect x="214" y="454" width="46" height="4" rx="1.6" fill="#b07a4d"/><rect x="214" y="458" width="46" height="2" fill="#8d5f3b"/><rect x="217" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="254.4" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="228.5" y="437" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="230.5" y="440" width="10" height="2.2" rx="1.1" fill="#9ec4ba"/><rect x="230.5" y="444" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="230.5" y="446.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="235.9" y="449" width="2.2" height="2" fill="#222c29"/><ellipse cx="234" cy="467" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="228" y="456" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="232.4" y="459.4" width="2" height="6" fill="#33403f"/><rect x="227" y="465" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="238.6" y="445" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(234,454) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#4a6b6f" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><ellipse cx="320.0" cy="471" rx="25.0" ry="3.4" fill="#000" opacity=".2"/><rect x="298" y="454" width="44" height="4" rx="1.6" fill="#b07a4d"/><rect x="298" y="458" width="44" height="2" fill="#8d5f3b"/><rect x="301" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="336.4" y="460" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="311.5" y="437" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="313.5" y="440" width="10" height="2.2" rx="1.1" fill="#c9b48a"/><rect x="313.5" y="444" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="313.5" y="446.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="318.9" y="449" width="2.2" height="2" fill="#222c29"/><rect x="329" y="450.6" width="10" height="3.4" rx="1" fill="#e8e2d4"/><ellipse cx="316" cy="467" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="310" y="456" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="314.4" y="459.4" width="2" height="6" fill="#33403f"/><rect x="309" y="465" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="320.6" y="445" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(316,454) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#2f6b60" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><g class="plant" transform="translate(200,478) scale(0.95)"><rect x="-2.2" y="-7" width="4.4" height="11" rx="1.8" fill="#6f807b"/><circle cx="0" cy="-13" r="5.6" fill="#6f8f72"/><circle cx="-5.4" cy="-8.6" r="4.2" fill="#84a487"/><circle cx="5.2" cy="-9.6" r="3.8" fill="#5f7f68"/><rect x="-6.4" y="-3.4" width="12.8" height="7" rx="2.2" fill="#b58a63"/></g><g class="plant" transform="translate(358,478) scale(0.95)"><rect x="-2.2" y="-7" width="4.4" height="11" rx="1.8" fill="#6f807b"/><circle cx="0" cy="-13" r="5.6" fill="#6f8f72"/><circle cx="-5.4" cy="-8.6" r="4.2" fill="#84a487"/><circle cx="5.2" cy="-9.6" r="3.8" fill="#5f7f68"/><rect x="-6.4" y="-3.4" width="12.8" height="7" rx="2.2" fill="#b58a63"/></g><rect x="18" y="360" width="196" height="110" rx="3" fill="url(#glassFill)"/><rect x="18" y="360" width="196" height="110" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M139.51999999999998 366 L84.64 464" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><rect x="222" y="360" width="152" height="110" rx="3" fill="url(#glassFill)"/><rect x="222" y="360" width="152" height="110" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M316.24 366 L273.68 464" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><g class="room-hit" data-report="accounting" role="button" tabindex="0" aria-label="افتح تقرير مساعد المحاسبة"><rect x="8" y="354" width="374" height="128" fill="transparent"/></g>
+<path d="M8 482 H382 L390 492 H0 Z" fill="url(#floorShine)" opacity=".55"/><rect x="8" y="482" width="374" height="11" fill="#2f2921"/><rect x="8" y="482" width="374" height="2.4" fill="#5b4d3d"/><rect x="8" y="491" width="374" height="2" fill="#241f1a"/>
+<rect x="8" y="496" width="374" height="128" fill="url(#wall)"/><rect x="8" y="496" width="374" height="128" fill="url(#toplight)"/><rect x="8" y="496" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="496" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="496" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="496" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="496" width="374" height="128" fill="url(#pool)" opacity=".5"/><rect x="20" y="508" width="92" height="54" rx="3" fill="url(#night)"/><path d="M24 558h12v-14h9v14h13v-24h10v24h14v-16h11v16h13" fill="#1c2a2c" opacity=".85"/><rect x="20" y="508" width="92" height="54" rx="3" fill="none" stroke="#6b5a48"/><rect x="140" y="568" width="46" height="26" rx="3" fill="#4a4238"/><rect x="144" y="560" width="38" height="9" rx="2" fill="#5b5245"/><rect x="146" y="556" width="30" height="4" rx="1.4" fill="#e8e2d4"/><rect class="screen-bar" x="150" y="574" width="18" height="2.6" rx="1.3" fill="#9ec4ba"/><rect x="200" y="536" width="52" height="4" rx="1.6" fill="#8d6b4a"/><rect x="204" y="526" width="16" height="10" rx="1.2" fill="#e8e2d4"/><rect x="224" y="528" width="16" height="8" rx="1.2" fill="#dcd6c8"/><ellipse cx="78.0" cy="617" rx="29.0" ry="3.4" fill="#000" opacity=".2"/><rect x="52" y="600" width="52" height="4" rx="1.6" fill="#b07a4d"/><rect x="52" y="604" width="52" height="2" fill="#8d5f3b"/><rect x="55" y="606" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="98.4" y="606" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="69.5" y="583" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="71.5" y="586" width="10" height="2.2" rx="1.1" fill="#9ec4ba"/><rect x="71.5" y="590" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="71.5" y="592.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="76.9" y="595" width="2.2" height="2" fill="#222c29"/><rect x="91" y="596.6" width="10" height="3.4" rx="1" fill="#e8e2d4"/><ellipse cx="72" cy="613" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="66" y="602" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="70.4" y="605.4" width="2" height="6" fill="#33403f"/><rect x="65" y="611" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="76.6" y="591" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(72,600) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#2f6b60" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><ellipse cx="315.0" cy="617" rx="26.0" ry="3.4" fill="#000" opacity=".2"/><rect x="292" y="600" width="46" height="4" rx="1.6" fill="#b07a4d"/><rect x="292" y="604" width="46" height="2" fill="#8d5f3b"/><rect x="295" y="606" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="332.4" y="606" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="306.5" y="583" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="308.5" y="586" width="10" height="2.2" rx="1.1" fill="#c9b48a"/><rect x="308.5" y="590" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="308.5" y="592.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="313.9" y="595" width="2.2" height="2" fill="#222c29"/><rect x="325" y="596.6" width="10" height="3.4" rx="1" fill="#e8e2d4"/><ellipse cx="310" cy="613" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="304" y="602" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="308.4" y="605.4" width="2" height="6" fill="#33403f"/><rect x="303" y="611" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="314.6" y="591" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(310,600) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#4a6b6f" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><g class="walk-x"><g transform="translate(170,616) scale(1.0,1.0)"><g class="fig-step"><circle cx="1" cy="-30" r="4.9" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-4.4 -35a5.6 5.6 0 0 1 11 0z" fill="#3a2b22"/><path d="M-5 -24.4h10.4l1.6 14.6h-13.6z" fill="#3f6f63" stroke="#2a2018" stroke-width=".5"/><g class="arm-sw"><rect x="3.4" y="-22.6" width="2.6" height="12" rx="1.3" fill="#c9906b"/></g><g class="leg-f"><rect x="-1.6" y="-10" width="3.6" height="6.4" rx="1.6" fill="#37474a"/><rect class="shin-f" x="-1.2" y="-4" width="3.2" height="6.4" rx="1.4" fill="#2b383b"/></g><g class="leg-b"><rect x="-1.8" y="-10" width="3.6" height="6.4" rx="1.6" fill="#2f3d40"/><rect class="shin-b" x="-1.4" y="-4" width="3.2" height="6.4" rx="1.4" fill="#263134"/></g></g></g></g><g class="plant" transform="translate(266,620) scale(0.95)"><rect x="-2.2" y="-7" width="4.4" height="11" rx="1.8" fill="#6f807b"/><circle cx="0" cy="-13" r="5.6" fill="#6f8f72"/><circle cx="-5.4" cy="-8.6" r="4.2" fill="#84a487"/><circle cx="5.2" cy="-9.6" r="3.8" fill="#5f7f68"/><rect x="-6.4" y="-3.4" width="12.8" height="7" rx="2.2" fill="#b58a63"/></g><rect x="18" y="502" width="176" height="110" rx="3" fill="url(#glassFill)"/><rect x="18" y="502" width="176" height="110" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M127.12 508 L77.84 606" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><rect x="200" y="502" width="174" height="110" rx="3" fill="url(#glassFill)"/><rect x="200" y="502" width="174" height="110" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M307.88 508 L259.16 606" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><g class="room-hit" data-report="invoices" role="button" tabindex="0" aria-label="افتح تقرير مساعد الفواتير"><rect x="8" y="496" width="374" height="128" fill="transparent"/></g>
+<path d="M8 624 H382 L390 634 H0 Z" fill="url(#floorShine)" opacity=".55"/><rect x="8" y="624" width="374" height="11" fill="#2f2921"/><rect x="8" y="624" width="374" height="2.4" fill="#5b4d3d"/><rect x="8" y="633" width="374" height="2" fill="#241f1a"/>
+<rect x="8" y="638" width="374" height="128" fill="url(#wall)"/><rect x="8" y="638" width="374" height="128" fill="url(#toplight)"/><rect x="8" y="638" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="638" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="638" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="638" width="374" height="5" fill="#1f1a15" opacity=".85"/><rect x="8" y="638" width="374" height="128" fill="url(#pool)" opacity=".55"/><rect x="26" y="648" width="112" height="62" rx="3" fill="#1a2321" stroke="#4d615c"/><rect class="screen-bar" x="33" y="656" width="52" height="4.4" rx="2.2" fill="#6fa79a"/><rect x="33" y="666" width="88" height="3" rx="1.5" fill="#4a5f5a"/><rect x="33" y="673" width="66" height="3" rx="1.5" fill="#4a5f5a"/><rect x="33" y="680" width="76" height="3" rx="1.5" fill="#3d514c"/><circle class="rec" cx="130" cy="654" r="2.6" fill="#e0705f"/><rect x="150" y="654" width="60" height="40" rx="2" fill="#2a3330" stroke="#4d615c"/><path d="M156 686l12-10 10 5 12-14 11 6" fill="none" stroke="#c9a45f" stroke-width="1.6" stroke-linecap="round"/><rect x="226" y="660" width="26" height="34" rx="2" fill="#3a322a"/><circle cx="239" cy="666" r="2.4" fill="#8b8272"/><ellipse cx="67.0" cy="763" rx="30.0" ry="3.4" fill="#000" opacity=".2"/><rect x="40" y="746" width="54" height="4" rx="1.6" fill="#b07a4d"/><rect x="40" y="750" width="54" height="2" fill="#8d5f3b"/><rect x="43" y="752" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="88.4" y="752" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="58.5" y="729" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="60.5" y="732" width="10" height="2.2" rx="1.1" fill="#9ec4ba"/><rect x="60.5" y="736" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="60.5" y="738.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="65.9" y="741" width="2.2" height="2" fill="#222c29"/><ellipse cx="60" cy="759" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="54" y="748" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="58.4" y="751.4" width="2" height="6" fill="#33403f"/><rect x="53" y="757" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="64.6" y="737" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(60,746) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#2f6b60" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><g class="walk-x"><g transform="translate(206,760) scale(1.0,1.0)"><g class="fig-step"><circle cx="1" cy="-30" r="4.9" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-4.4 -35a5.6 5.6 0 0 1 11 0z" fill="#3a2b22"/><path d="M-5 -24.4h10.4l1.6 14.6h-13.6z" fill="#3f6f63" stroke="#2a2018" stroke-width=".5"/><g class="arm-sw"><rect x="3.4" y="-22.6" width="2.6" height="12" rx="1.3" fill="#c9906b"/></g><g class="leg-f"><rect x="-1.6" y="-10" width="3.6" height="6.4" rx="1.6" fill="#37474a"/><rect class="shin-f" x="-1.2" y="-4" width="3.2" height="6.4" rx="1.4" fill="#2b383b"/></g><g class="leg-b"><rect x="-1.8" y="-10" width="3.6" height="6.4" rx="1.6" fill="#2f3d40"/><rect class="shin-b" x="-1.4" y="-4" width="3.2" height="6.4" rx="1.4" fill="#263134"/></g></g></g></g><ellipse cx="319.0" cy="763" rx="26.0" ry="3.4" fill="#000" opacity=".2"/><rect x="296" y="746" width="46" height="4" rx="1.6" fill="#b07a4d"/><rect x="296" y="750" width="46" height="2" fill="#8d5f3b"/><rect x="299" y="752" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="336.4" y="752" width="2.6" height="9" rx="1" fill="#8d5f3b"/><rect x="310.5" y="729" width="17" height="12" rx="1.8" fill="#222c29"/><rect class="screen-bar" x="312.5" y="732" width="10" height="2.2" rx="1.1" fill="#c9b48a"/><rect x="312.5" y="736" width="13" height="1.8" rx=".9" fill="#6f8a84"/><rect x="312.5" y="738.6" width="9" height="1.8" rx=".9" fill="#557069"/><rect x="317.9" y="741" width="2.2" height="2" fill="#222c29"/><ellipse cx="314" cy="759" rx="8" ry="2.6" fill="#000" opacity=".16"/><rect x="308" y="748" width="12" height="3.4" rx="1.6" fill="#3d5150"/><rect x="312.4" y="751.4" width="2" height="6" fill="#33403f"/><rect x="307" y="757" width="14" height="1.8" rx=".9" fill="#33403f"/><rect x="318.6" y="737" width="2.8" height="12" rx="1.4" fill="#3d5150"/><g transform="translate(314,746) scale(1.0)"><g class="fig-bob"><circle cx="0" cy="-29" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -34.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.6 -23.6h13.2l2.2 14.4h-17.6z" fill="#4a6b6f" stroke="#2a2018" stroke-width=".5"/><g class="arm-type"><rect x="4.2" y="-22.4" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-7" y="-22.4" width="2.8" height="11.4" rx="1.4" fill="#c9906b"/><rect x="-5.4" y="-9.2" width="10.8" height="6" rx="1.6" fill="#2b383b"/></g></g><g transform="translate(120,760) scale(0.95)"><g class="fig-sway"><circle cx="0" cy="-30" r="5" fill="#c9906b" stroke="#2a2018" stroke-width=".5"/><path d="M-5.6 -35.4a5.8 5.8 0 0 1 11.2 0z" fill="#3a2b22"/><path d="M-6.4 -24.6h12.8l1.8 15.4h-16.4z" fill="#3f6f63" stroke="#2a2018" stroke-width=".5"/><rect x="-8.4" y="-23" width="2.8" height="12" rx="1.4" fill="#c9906b"/><g class="arm-gesture"><rect x="5.6" y="-23" width="2.8" height="12" rx="1.4" fill="#c9906b"/></g><rect x="-4.6" y="-9.4" width="3.6" height="9.4" rx="1.6" fill="#37474a"/><rect x="1" y="-9.4" width="3.6" height="9.4" rx="1.6" fill="#2b383b"/></g></g><g class="plant" transform="translate(280,764) scale(1.0)"><rect x="-2.2" y="-7" width="4.4" height="11" rx="1.8" fill="#6f807b"/><circle cx="0" cy="-13" r="5.6" fill="#6f8f72"/><circle cx="-5.4" cy="-8.6" r="4.2" fill="#84a487"/><circle cx="5.2" cy="-9.6" r="3.8" fill="#5f7f68"/><rect x="-6.4" y="-3.4" width="12.8" height="7" rx="2.2" fill="#b58a63"/></g><rect x="18" y="644" width="170" height="114" rx="3" fill="url(#glassFill)"/><rect x="18" y="644" width="170" height="114" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M123.4 650 L75.80000000000001 752" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><rect x="196" y="644" width="178" height="114" rx="3" fill="url(#glassFill)"/><rect x="196" y="644" width="178" height="114" rx="3" fill="none" stroke="#8fa39c" stroke-opacity=".5" stroke-width="1"/><path d="M306.36 650 L256.52 752" stroke="#e9f1ec" stroke-opacity=".055" stroke-width="4"/><g class="room-hit" data-report="film" role="button" tabindex="0" aria-label="افتح تقرير المخرج"><rect x="8" y="638" width="374" height="128" fill="transparent"/></g>
+<path d="M8 766 H382 L390 776 H0 Z" fill="url(#floorShine)" opacity=".55"/><rect x="8" y="766" width="374" height="11" fill="#2f2921"/><rect x="8" y="766" width="374" height="2.4" fill="#5b4d3d"/><rect x="8" y="775" width="374" height="2" fill="#241f1a"/>
+<rect x="8" y="778" width="374" height="84" fill="#1f1b17"/>
+<circle class="lamp-glow" cx="300" cy="796" r="30" fill="url(#pool)"/>
+<path d="M56 862 L90 812 H302 L334 862 Z" fill="#6d4a30"/>
+<path d="M56 862 L90 812 H302 L334 862 Z" fill="url(#floorShine)" opacity=".45"/>
+<path d="M90 812 H302 L300 806 H92 Z" fill="#8a6242"/>
+<rect x="150" y="826" width="88" height="16" rx="2.4" fill="#26282a" stroke="#4a4a4a"/>
+<rect x="158" y="830" width="34" height="2.6" rx="1.3" fill="#6f8a84"/>
+<rect x="110" y="834" width="30" height="10" rx="2" fill="#3a3a34"/>
+<rect x="262" y="830" width="18" height="12" rx="2" fill="#2f3a37"/>
+<rect x="296" y="820" width="3" height="26" fill="#a8894f"/>
+<path d="M284 820h26l-5-10h-16z" fill="#c9a45f"/>
+<circle class="lamp-glow" cx="297" cy="816" r="16" fill="#ffd9a0" opacity=".22"/>
+<g class="plant" transform="translate(354,858) scale(1.15)"><rect x="-2.2" y="-7" width="4.4" height="11" rx="1.8" fill="#6f807b"/><circle cx="0" cy="-13" r="5.6" fill="#6f8f72"/><circle cx="-5.4" cy="-8.6" r="4.2" fill="#84a487"/><circle cx="5.2" cy="-9.6" r="3.8" fill="#5f7f68"/><rect x="-6.4" y="-3.4" width="12.8" height="7" rx="2.2" fill="#b58a63"/></g>
+<path d="M150 870 q45 -34 90 0 z" fill="#12211f" opacity=".92"/>
+<rect x="140" y="846" width="60" height="15" rx="5" fill="#12211f" stroke="#6f8a84"/>
+<text x="170" y="857" text-anchor="middle" class="ceo-svg">CEO</text>
+<rect x="176" y="830" width="34" height="9" rx="2" fill="#3a2f24" stroke="#8a6f4a"/>
+<text x="193" y="837" text-anchor="middle" class="name-svg">رمضان</text>
+<circle class="mote" cx="64" cy="250" r="1.3" fill="#ffe6bf" opacity=".3" style="animation-delay:0.0s"/>
+<circle class="mote" cx="212" cy="430" r="1.3" fill="#ffe6bf" opacity=".3" style="animation-delay:2.1s"/>
+<circle class="mote" cx="330" cy="300" r="1.3" fill="#ffe6bf" opacity=".3" style="animation-delay:4.2s"/>
+<circle class="mote" cx="120" cy="560" r="1.3" fill="#ffe6bf" opacity=".3" style="animation-delay:6.300000000000001s"/>
+<circle class="mote" cx="268" cy="160" r="1.3" fill="#ffe6bf" opacity=".3" style="animation-delay:8.4s"/>
+<circle class="mote" cx="300" cy="700" r="1.3" fill="#ffe6bf" opacity=".3" style="animation-delay:10.5s"/>
+<rect x="8" y="8" width="374" height="854" rx="16" fill="url(#vig)"/>
+</g></svg>
+<span class="scene-chip c0 l19" data-report="future-5">غرفة ٥</span>
+<span class="scene-chip c1 l52" data-report="future-6">غرفة ٦</span>
+<span class="scene-chip c2 l82" data-report="future-7">غرفة ٧</span>
+<span class="scene-chip c3 r" data-report="brand">مشروع البراند</span>
+<span class="scene-chip c4 r" data-report="accounting">مساعد المحاسبة الذكي</span>
+<span class="scene-chip c5 r" data-report="invoices"><span class="dot" aria-hidden="true"></span>مساعد الفواتير</span>
+<span class="scene-chip c6 r" data-report="film"><span class="dot" aria-hidden="true"></span>الصفر الأخير</span>
+<span class="scene-chip c7 ceo" data-report="film">مكتب رمضان · المدير التنفيذي</span>
+</div>
 
   <div class="desk">
     <div class="desk-mark" aria-hidden="true">ر</div>
@@ -174,9 +312,11 @@
   </section>
 
   <h2>دليل الغرف</h2>
-  <p class="guide">٣ مشاريع و٣ غرف فاضية. اضغط على اسم الغرفة عشان تفتحها، وعلى الشخص اللي جواها عشان تقرا تقريره.</p>
+  <p class="guide">٣ مشاريع و٣ غرف فاضية. اضغط على الغرفة أو على الشخص اللي جواها عشان تقرا تقريره.</p>
 
-  <div class="rooms">
+  <details class="room-index">
+    <summary>قائمة الغرف بالتفصيل</summary>
+    <div class="rooms">
 <details class="room active" id="film" open>
   <summary>
     <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4m10 0h4M3 14h4m10 0h4"/></svg></span>
@@ -217,6 +357,69 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>أنا بتولّى الإخراج والمونتاج والترجمة، وإنت بتراجع وتعتمد الفصول.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>بنستخدم الأدوات المجانية والرصيد المجاني المتاح للإنتاج. أي خيار مدفوع يحتاج موافقتك الأول.</dd></div>
 </dl>
+    <div class="cmd" data-room-name="الصفر الأخير" data-worker="المخرج">
+      <label class="cmd-label" for="cmd-film">أمر لـالمخرج</label>
+      <textarea id="cmd-film" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
+  </div>
+</details>
+
+<details class="room active" id="invoices">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٤</span><strong>مساعد الفواتير</strong></span>
+    <span class="status">مستني صورك</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="invoices" aria-haspopup="dialog" aria-label="افتح تقرير مساعد الفواتير">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="شخص بيشتغل جوه الغرفة">
+  <defs>
+    <linearGradient id="wall-invoices" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe9de"/><stop offset="1" stop-color="#e6ded0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-invoices)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="38" y="34" width="34" height="22" rx="2" fill="#25332f"/><rect x="41" y="37" width="12" height="2.4" rx="1" fill="#9ec4ba"/><rect class="screen-bar" x="41" y="42" width="22" height="2.4" rx="1" fill="#6fa79a"/><rect x="41" y="47" width="16" height="2.4" rx="1" fill="#6fa79a"/><rect x="41" y="51" width="20" height="2.4" rx="1" fill="#c9b48a"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(124,48)"><g class="fig-walk"><g class="fig-bob"><circle cx="0" cy="4" r="4.6" fill="#c98f6a"/><path d="M-5.4 10h10.8l1.8 13h-14.4z" fill="#2f6b60"/><g class="fig-arm fig-arm-l"><rect x="-7" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-arm fig-arm-r"><rect x="4.6" y="11" width="2.4" height="10" rx="1.2" fill="#c98f6a"/></g><g class="fig-leg fig-leg-l"><rect x="-4" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g><g class="fig-leg fig-leg-r"><rect x="0.8" y="23" width="3.4" height="13" rx="1.4" fill="#37474a"/></g></g></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>مستني صورك</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <dl class="fields">
+<div><dt>المشروع</dt><dd>بتبعت صور الفواتير والبطاقات، وأنا أسجّلها على شيت الفواتير على Drive وأراجعها قبل ما أقولك إنها اتسجلت.</dd></div>
+<div><dt>وصلنا لفين؟</dt><dd>آخر دفعة اتسجلت وإنت أكدت إنها صح. دلوقتي مستني صورك الجديدة.</dd></div>
+<div class="next"><dt>الخطوة الجاية</dt><dd>ابعت الدفعة الجاية من الصور، وأنا أسجّلها وأراجعها وأقولك لما تخلص.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا أسجّل وأراجع، وإنت تبعت الصور وتأكد التسجيل.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>الشغل على أدوات مجانية (Google Drive والشيت)، ومن غير أي رسوم.</dd></div>
+</dl>
+    <div class="cmd" data-room-name="مساعد الفواتير" data-worker="مساعد الفواتير">
+      <label class="cmd-label" for="cmd-invoices">أمر لـمساعد الفواتير</label>
+      <textarea id="cmd-invoices" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
   </div>
 </details>
 
@@ -260,6 +463,16 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>أنا أجهّز النموذج والمسودات، وإنت تراجع وتعتمد التسجيل والصرف.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>نبدأ الاختبار بأدوات مجانية؛ تكلفة الربط أو خطة <bdi>Odoo</bdi> مش محسومة.</dd></div>
 </dl>
+    <div class="cmd" data-room-name="مساعد المحاسبة الذكي" data-worker="مساعد المحاسبة">
+      <label class="cmd-label" for="cmd-accounting">أمر لـمساعد المحاسبة</label>
+      <textarea id="cmd-accounting" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
   </div>
 </details>
 
@@ -303,43 +516,16 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>أنا أبحث وأقارن الأرقام والمتطلبات، وإنت تختار الاتجاه والميزانية وتعتمد أي التزام.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>نبدأ البحث والمقارنة بأدوات مجانية. تكلفة العينات والتصنيع والتسجيل لسه محتاجة تحقق.</dd></div>
 </dl>
-  </div>
-</details>
-
-<details class="room vacant" id="future-4">
-  <summary>
-    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1" stroke-dasharray="2 3"/><path d="M8 12h8m-4-4v8"/></svg></span>
-    <span class="room-label"><span class="room-number">غرفة ٤</span><strong>غرفة فاضية</strong></span>
-    <span class="status">لمشروع جديد</span>
-    <span class="chevron" aria-hidden="true"></span>
-  </summary>
-  <div class="room-body">
-    <button type="button" class="scene-btn" data-report="future-4" aria-haspopup="dialog" aria-label="افتح تقرير شخص مستني">
-      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="غرفة فاضية من غير حد شغّال">
-  <defs>
-    <linearGradient id="wall-future-4" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#eeeae3"/><stop offset="1" stop-color="#e5e0d6"/>
-    </linearGradient>
-  </defs>
-  <rect width="240" height="72" fill="url(#wall-future-4)"/>
-  <rect y="76" width="240" height="20" fill="#ded5c4"/>
-  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
-  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
-  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
-  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
-  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
-  <rect x="40" y="46" width="30" height="12" rx="2" fill="#25332f" opacity=".25"/>
-  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
-  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
-  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
-  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
-  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
-  <g transform="translate(160,56)" opacity=".5"><g class="fig-idle"><circle cx="0" cy="4" r="4.4" fill="#b99a80"/><path d="M-5 10h10l1.6 12h-13.2z" fill="#a9b3b0"/><path d="M-3.4 22h3l-.6 12h-2.6zM1 22h3l.6 12h-2.6z" fill="#7d8a87"/></g></g>
-</svg>
-      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>فاضي</span>
-      <span class="scene-hint">اضغط على الشخص</span>
-    </button>
-    <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+    <div class="cmd" data-room-name="مشروع البراند" data-worker="باحث السوق">
+      <label class="cmd-label" for="cmd-brand">أمر لـباحث السوق</label>
+      <textarea id="cmd-brand" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
   </div>
 </details>
 
@@ -377,6 +563,16 @@
       <span class="scene-hint">اضغط على الشخص</span>
     </button>
     <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+    <div class="cmd" data-room-name="غرفة فاضية" data-worker="شخص مستني">
+      <label class="cmd-label" for="cmd-future-5">أمر لـشخص مستني</label>
+      <textarea id="cmd-future-5" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
   </div>
 </details>
 
@@ -414,9 +610,67 @@
       <span class="scene-hint">اضغط على الشخص</span>
     </button>
     <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+    <div class="cmd" data-room-name="غرفة فاضية" data-worker="شخص مستني">
+      <label class="cmd-label" for="cmd-future-6">أمر لـشخص مستني</label>
+      <textarea id="cmd-future-6" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
   </div>
 </details>
+
+<details class="room vacant" id="future-7">
+  <summary>
+    <span class="room-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1" stroke-dasharray="2 3"/><path d="M8 12h8m-4-4v8"/></svg></span>
+    <span class="room-label"><span class="room-number">غرفة ٧</span><strong>غرفة فاضية</strong></span>
+    <span class="status">لمشروع جديد</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="room-body">
+    <button type="button" class="scene-btn" data-report="future-7" aria-haspopup="dialog" aria-label="افتح تقرير شخص مستني">
+      <svg class="room-scene" viewBox="0 0 240 96" role="img" aria-label="غرفة فاضية من غير حد شغّال">
+  <defs>
+    <linearGradient id="wall-future-7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eeeae3"/><stop offset="1" stop-color="#e5e0d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="72" fill="url(#wall-future-7)"/>
+  <rect y="76" width="240" height="20" fill="#ded5c4"/>
+  <rect y="76" width="240" height="1.2" fill="#cdc2ae"/>
+  <rect x="18" y="58" width="84" height="4.6" rx="1.6" fill="#b07a4d"/>
+  <rect x="24" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="93" y="62.6" width="3" height="21.4" rx="1" fill="#8d5f3b"/>
+  <rect x="34" y="32" width="38" height="24" rx="2.4" fill="#3b4a47"/>
+  <rect x="40" y="46" width="30" height="12" rx="2" fill="#25332f" opacity=".25"/>
+  <rect x="50" y="56" width="6" height="2" rx="1" fill="#3b4a47"/>
+  <rect x="210" y="56" width="4" height="20" rx="1.6" fill="#7f8f8b"/>
+  <circle cx="212" cy="50" r="6" fill="#7f9c7f"/>
+  <circle cx="206" cy="54" r="4.4" fill="#8fae8c"/>
+  <rect x="204" y="76" width="16" height="10" rx="2" fill="#b58a63"/>
+  <g transform="translate(160,56)" opacity=".5"><g class="fig-idle"><circle cx="0" cy="4" r="4.4" fill="#b99a80"/><path d="M-5 10h10l1.6 12h-13.2z" fill="#a9b3b0"/><path d="M-3.4 22h3l-.6 12h-2.6zM1 22h3l.6 12h-2.6z" fill="#7d8a87"/></g></g>
+</svg>
+      <span class="scene-tag"><span class="dot" aria-hidden="true"></span>فاضي</span>
+      <span class="scene-hint">اضغط على الشخص</span>
+    </button>
+    <p class="empty">الغرفة دي لسه من غير مشروع. لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة.</p>
+    <div class="cmd" data-room-name="غرفة فاضية" data-worker="شخص مستني">
+      <label class="cmd-label" for="cmd-future-7">أمر لـشخص مستني</label>
+      <textarea id="cmd-future-7" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>
+      <div class="cmd-row">
+        <button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>
+        <button type="button" class="cmd-copy" data-cmd-copy>انسخ</button>
+      </div>
+      <p class="cmd-status" role="status"></p>
+      <p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على تيليجرام ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p>
+    </div>
   </div>
+</details>
+    </div>
+  </details>
 
   <div class="rule">
     <h3>قاعدة الشغل</h3>
@@ -441,6 +695,27 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>أنا الإخراج والمونتاج والترجمة، ورمضان بيراجع ويعتمد الفصول.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>بشتغل بالأدوات المجانية والرصيد المجاني المتاح للإنتاج. أي خيار مدفوع بيستنى موافقة رمضان الأول.</dd></div>
     </dl>
+    <button type="button" class="report-order" data-order-for="film">أعطي المخرج أمر</button>
+    <p class="report-sign">— المخرج</p>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-invoices" role="dialog" aria-modal="true" aria-labelledby="report-title-invoices" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-invoices">تقرير مساعد الفواتير</strong><span>التسجيل والمراجعة · مساعد الفواتير</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا بستقبل صور الفواتير والبطاقات، أسجّلها على شيت الفواتير على Drive، وأراجع كل سطر قبل ما أقول إنها اتسجلت.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>آخر دفعة سجّلتها وإنت أكدت إنها صح. دلوقتي قاعد مستني صورك الجديدة.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>ابعت الدفعة الجاية من الصور، وأنا أسجّلها وأراجعها وأبلغك لما تخلص.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>أنا أسجّل وأراجع، ورمضان يبعت الصور ويأكد التسجيل.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>بشتغل على أدوات مجانية: Drive والشيت، ومن غير أي رسوم.</dd></div>
+    </dl>
+    <button type="button" class="report-order" data-order-for="invoices">أعطي مساعد الفواتير أمر</button>
+    <p class="report-sign">— مساعد الفواتير</p>
     <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
   </div>
 </div>
@@ -458,6 +733,8 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>أنا أجهّز النموذج والمسودات، ورمضان يراجع ويعتمد التسجيل والصرف.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>هبدأ الاختبار بأدوات مجانية؛ تكلفة الربط أو خطة <bdi>Odoo</bdi> مش محسومة.</dd></div>
     </dl>
+    <button type="button" class="report-order" data-order-for="accounting">أعطي مساعد المحاسبة أمر</button>
+    <p class="report-sign">— مساعد المحاسبة</p>
     <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
   </div>
 </div>
@@ -475,23 +752,8 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>أنا أبحث وأقارن الأرقام والمتطلبات، ورمضان يختار الاتجاه والميزانية ويعتمد أي التزام.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>ببدأ البحث والمقارنة بأدوات مجانية. تكلفة العينات والتصنيع والتسجيل لسه محتاجة تحقق.</dd></div>
     </dl>
-    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
-  </div>
-</div>
-<div class="report" id="report-future-4" role="dialog" aria-modal="true" aria-labelledby="report-title-future-4" hidden>
-  <div class="report-card">
-    <div class="report-head">
-      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
-      <div><strong id="report-title-future-4">تقرير شخص مستني</strong><span>لسه من غير مشروع · غرفة فاضية</span></div>
-      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
-    </div>
-    <dl class="report-fields">
-<div><dt>المشروع</dt><dd>أنا لسه من غير مشروع. الغرفة دي فاضية ومستنية فكرة.</dd></div>
-<div><dt>وصلت لفين؟</dt><dd>مافيش شغل بدأ هنا، ولا ميزانية ولا قرار.</dd></div>
-<div><dt>الخطوة الجاية</dt><dd>لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة، وأبدأ أنا فيها.</dd></div>
-<div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
-<div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
-    </dl>
+    <button type="button" class="report-order" data-order-for="brand">أعطي باحث السوق أمر</button>
+    <p class="report-sign">— باحث السوق</p>
     <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
   </div>
 </div>
@@ -509,6 +771,8 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
     </dl>
+    <button type="button" class="report-order" data-order-for="future-5">أعطي شخص مستني أمر</button>
+    <p class="report-sign">— شخص مستني</p>
     <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
   </div>
 </div>
@@ -526,6 +790,27 @@
 <div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
 <div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
     </dl>
+    <button type="button" class="report-order" data-order-for="future-6">أعطي شخص مستني أمر</button>
+    <p class="report-sign">— شخص مستني</p>
+    <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
+  </div>
+</div>
+<div class="report" id="report-future-7" role="dialog" aria-modal="true" aria-labelledby="report-title-future-7" hidden>
+  <div class="report-card">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>
+      <div><strong id="report-title-future-7">تقرير شخص مستني</strong><span>لسه من غير مشروع · غرفة فاضية</span></div>
+      <button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>
+    </div>
+    <dl class="report-fields">
+<div><dt>المشروع</dt><dd>أنا لسه من غير مشروع. الغرفة دي فاضية ومستنية فكرة.</dd></div>
+<div><dt>وصلت لفين؟</dt><dd>مافيش شغل بدأ هنا، ولا ميزانية ولا قرار.</dd></div>
+<div><dt>الخطوة الجاية</dt><dd>لما تختار فكرة جديدة، نديها اسم ونحدد أول خطوة، وأبدأ أنا فيها.</dd></div>
+<div><dt>مين بيعمل إيه؟</dt><dd>رمضان يختار الفكرة، وأنا أشتغل عليها وأرفعله تقرير.</dd></div>
+<div><dt>الأدوات والتكلفة</dt><dd>أي شغل هنا يبدأ بالمتاح مجانًا، وأي صرف بعد موافقته.</dd></div>
+    </dl>
+    <button type="button" class="report-order" data-order-for="future-7">أعطي شخص مستني أمر</button>
+    <p class="report-sign">— شخص مستني</p>
     <p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>
   </div>
 </div>
@@ -622,6 +907,109 @@
 
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') closeReport();
+    });
+
+    // ---- order handoff: the channel lives here, one line to swap it ----
+    var HANDOFF = {
+      channel: 'تيليجرام',
+      chat: 'https://t.me/instinct_telegram_bot',
+      shareTitle: 'أمر من مكتب المشاريع'
+    };
+
+    function orderText(cmd) {
+      var field = cmd.querySelector('.cmd-input');
+      var order = (field && field.value ? field.value : '').trim();
+      if (!order) return null;
+      var room = cmd.getAttribute('data-room-name') || '';
+      var worker = cmd.getAttribute('data-worker') || '';
+      return 'أمر لمكتب المشاريع - غرفة ' + room + ' (' + worker + '): ' + order;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy') ? resolve() : reject(new Error('copy')); } catch (e) { reject(e); }
+        document.body.removeChild(area);
+      });
+    }
+
+    function setStatus(cmd, message) {
+      var status = cmd.querySelector('.cmd-status');
+      if (status) status.textContent = message;
+    }
+
+    function handoffOrder(cmd) {
+      var text = orderText(cmd);
+      var field = cmd.querySelector('.cmd-input');
+      if (!text) {
+        if (field) field.focus();
+        setStatus(cmd, 'اكتب الأمر الأول.');
+        return;
+      }
+
+      var fallback = function () {
+        copyText(text).then(function () {
+          setStatus(cmd, 'الأمر اتنسخ. الصقه في محادثة ' + HANDOFF.channel + ' وابعته.');
+        }).catch(function () {
+          setStatus(cmd, 'انسخ الأمر من الخانة وابعته على ' + HANDOFF.channel + '.');
+        });
+        var win = window.open(HANDOFF.chat, '_blank');
+        if (!win) window.location.href = HANDOFF.chat;
+      };
+
+      if (navigator.share) {
+        navigator.share({ title: HANDOFF.shareTitle, text: text }).then(function () {
+          setStatus(cmd, 'لو بعتّه، التقرير هيتحدّث بعد ما أشتغل عليه.');
+        }).catch(function (error) {
+          if (error && error.name === 'AbortError') return;
+          fallback();
+        });
+        return;
+      }
+      fallback();
+    }
+
+    document.addEventListener('click', function (event) {
+      var send = event.target.closest ? event.target.closest('[data-cmd-send]') : null;
+      var copy = event.target.closest ? event.target.closest('[data-cmd-copy]') : null;
+      var order = event.target.closest ? event.target.closest('[data-order-for]') : null;
+
+      if (order) {
+        var roomId = order.getAttribute('data-order-for');
+        closeReport();
+        var target = document.getElementById('cmd-' + roomId);
+        if (target) {
+          var details = target.closest('details');
+          if (details) details.open = true;
+          target.scrollIntoView({ block: 'center' });
+          setTimeout(function () { target.focus(); }, 260);
+        }
+        return;
+      }
+
+      var cmd = send ? send.closest('.cmd') : (copy ? copy.closest('.cmd') : null);
+      if (!cmd) return;
+
+      if (send) { handoffOrder(cmd); return; }
+
+      var text = orderText(cmd);
+      var field = cmd.querySelector('.cmd-input');
+      if (!text) { if (field) field.focus(); return; }
+      copyText(text).then(function () {
+        var old = copy.textContent;
+        copy.textContent = 'اتنسخ ✓';
+        setTimeout(function () { copy.textContent = old; }, 2000);
+        setStatus(cmd, 'اتنسخ. الصقه في محادثة ' + HANDOFF.channel + ' وابعته.');
+      }).catch(function () {
+        if (field) { field.focus(); field.select(); }
+      });
     });
   })();
 </script>

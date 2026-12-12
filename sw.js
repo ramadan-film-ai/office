@@ -1,9 +1,8 @@
-const CACHE = 'office-v5';
+const CACHE = 'office-v10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './hero.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
