@@ -558,7 +558,7 @@
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferred = e;
-      btn.hidden = false;
+      if (!isIOS) btn.hidden = false;
       showInstall();
     });
 
