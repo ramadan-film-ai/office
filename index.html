@@ -233,6 +233,7 @@
       <button type="button" data-report="future-7"><span class="vno">غرفة ٧</span><span class="vstate">فاضية</span></button>
     </div>
     <div class="ceo"><span class="ceo-plate">مكتب رمضان · المدير التنفيذي</span></div>
+    <audio id="amb" src="./amb.mp3" loop preload="none" playsinline></audio>
     <button type="button" class="sound" id="sound-btn" aria-pressed="true"><span class="sound-ico" aria-hidden="true">🔊</span><span class="sound-txt">صوت المكتب</span></button>
   </div>
 </div>
@@ -897,9 +898,7 @@
     // ---- office ambience: quiet loop, starts on his first touch, mute remembered ----
     var soundBtn = document.getElementById('sound-btn');
     var ico = soundBtn ? soundBtn.querySelector('.sound-ico') : null;
-    var amb = new Audio('./amb.mp3');
-    amb.loop = true;
-    amb.preload = 'none';
+    var amb = document.getElementById('amb');
     amb.volume = 0;
     var TARGET = 0.26;
     var want = true;
