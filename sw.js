@@ -1,9 +1,9 @@
-const CACHE = 'office-v16';
+const CACHE = 'office-v18';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './office-bg.jpg',
+  './v/brand.mp4','./v/brand.jpg','./v/invoices.mp4','./v/invoices.jpg','./v/accounting.mp4','./v/accounting.jpg','./v/film.mp4','./v/film.jpg','./ceo.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
