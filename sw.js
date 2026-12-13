@@ -1,4 +1,4 @@
-const CACHE = 'office-v43';
+const CACHE = 'office-v44';
 const ASSETS = [
   './',
   './index.html',
@@ -50,17 +50,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isMedia = (u) => /media-|\.mp3$|\/icons\/|scene\./.test(u.pathname);
+
+  if (isMedia(url)) {
+    event.respondWith(
+      caches.match(request).then((hit) => {
+        if (hit) return hit;
+        return fetch(request).then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(request).then((hit) => {
-      if (hit) return hit;
-      return fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });
 
