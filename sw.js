@@ -67,7 +67,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {}
-  var title = data.title || 'ÙÙØªØ¨ Ø§ÙÙØ´Ø§Ø±ÙØ¹';
+  var title = data.title || 'مكتب المشاريع';
   var body = data.body || '';
   event.waitUntil(self.registration.showNotification(title, {
     body: body,
