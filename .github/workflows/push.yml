@@ -15,6 +15,12 @@ jobs:
           node-version: '20'
       - name: install web-push
         run: npm install web-push@3.6.7 --no-save --no-audit --no-fund
+      - name: check api
+        env:
+          API: ${{ secrets.OFFICE_API }}
+          TOKEN: ${{ secrets.OFFICE_TOKEN }}
+        run: |
+          node -e "fetch(process.env.API+'?api=status&token='+encodeURIComponent(process.env.TOKEN)).then(r=>r.json()).then(j=>{if(!j.ok){console.error('api auth failed: '+JSON.stringify(j));process.exit(1);}console.log('api ok, rows='+j.orders.length);}).catch(e=>{console.error(String(e));process.exit(1);})"
       - name: send
         env:
           API: ${{ secrets.OFFICE_API }}
