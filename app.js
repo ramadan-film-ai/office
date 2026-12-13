@@ -351,9 +351,17 @@
         '<div class="team-order" data-team-order="' + esc(room.id) + '">' +
           '<label class="cmd-label" for="to-' + esc(room.id) + '">أمر للفريق</label>' +
           '<textarea class="to-input" id="to-' + esc(room.id) + '" maxlength="500" rows="2" placeholder="اكتب الأمر للفريق في الغرفة دي"></textarea>' +
-          '<div class="to-row"><button type="button" class="to-send" data-send-order="' + esc(room.id) + '">ابعت الأمر</button>' +
+          '<div class="to-attach-row">' +
+          '<button type="button" class="to-attach" data-photo="' + esc(room.id) + '" aria-label="صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span>صورة</span></button>' +
+          '<button type="button" class="to-attach" data-file="' + esc(room.id) + '" aria-label="ملف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12.6 19a4.2 4.2 0 0 1-6-6l7.4-7.4a2.9 2.9 0 0 1 4.1 4.1L10.7 16a1.6 1.6 0 0 1-2.3-2.3l6.6-6.6"/></svg><span>ملف</span></button>' +
+          '<input type="file" accept="image/*" capture="environment" hidden data-photo-input="' + esc(room.id) + '">' +
+          '<input type="file" hidden data-file-input="' + esc(room.id) + '">' +
+          '<span class="to-chip" data-file-chip="' + esc(room.id) + '" hidden></span>' +
+        '</div>' +
+        '<div class="to-row"><button type="button" class="to-send" data-send-order="' + esc(room.id) + '">ابعت الأمر</button>' +
           '<span class="to-state" data-order-state="' + esc(room.id) + '"></span></div>' +
           '<div class="to-signin" data-signin="' + esc(room.id) + '" hidden></div>' +
+          '<div class="to-file-show" data-file-show="' + esc(room.id) + '"></div>' +
           '<p class="to-note">أول مرة بس: سجّل دخولك بجوجل عشان الأمر يتبعت. القراءة وكل حاجة تانية من غير تسجيل دخول.</p>' +
         '</div>' +
         '<button type="button" class="report-order" data-order-for="' + esc(room.id) + '">أعطي ' + esc(room.worker.who) + ' أمر</button>' +
@@ -764,6 +772,19 @@
     var label = rec.status === 'قيد التنفيذ' ? 'قيد التنفيذ' : (rec.status === 'خلص' ? 'خلص' : 'وصل');
     el.textContent = label + (rec.at ? ' · ' + arTime(rec.at) : '');
     el.className = 'to-state is-' + (label === 'وصل' ? 'sent' : label === 'خلص' ? 'done' : 'work');
+    var holder = document.querySelector('[data-file-show="' + room + '"]');
+    if (holder) {
+      holder.innerHTML = '';
+      if (rec.file_id) {
+        var a = document.createElement('a');
+        a.href = rec.file_url || ('https://drive.google.com/open?id=' + encodeURIComponent(rec.file_id));
+        a.target = '_blank'; a.rel = 'noopener';
+        var im = document.createElement('img');
+        im.className = 'to-thumb'; im.loading = 'lazy'; im.alt = rec.file_name || 'مرفق الأمر';
+        im.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(rec.file_id) + '&sz=w400';
+        a.appendChild(im); holder.appendChild(a);
+      }
+    }
   }
   function refreshOrderStates() {
     var cfg = DATA && DATA.team_orders;
@@ -779,6 +800,7 @@
       var changed = false;
       list.forEach(function (rec) {
         var o = rec.id && byId[rec.id];
+        if (o && o.file_id && o.file_id !== rec.file_id) { rec.file_id = o.file_id; rec.file_url = o.file_url || ''; rec.file_name = o.file_name || ''; changed = true; }
         if (o && o.status && o.status !== rec.status) {
           var prev = rec.status;
           rec.status = o.status; rec.at = o.at || rec.at; changed = true;
@@ -789,6 +811,91 @@
       list.forEach(function (rec) { if (rec.id) showOrder(rec.room, rec); });
     }).catch(function () {});
   }
+
+  /* ---------------- attachments: a photo or a file travels with the order ---------------- */
+  var MAX_FILE_BYTES = 8 * 1024 * 1024;
+  var MAX_IMAGE_EDGE = 1600;
+  var attachments = {};
+  function paintChip(room) {
+    var el = document.querySelector('[data-file-chip="' + room + '"]');
+    if (!el) return;
+    var a = attachments[room];
+    if (!a) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '<span>' + esc(a.name) + '</span><button type="button" data-file-clear="' + esc(room) + '" aria-label="اشيل المرفق">×</button>';
+  }
+  function clearAttachment(room) {
+    delete attachments[room];
+    var ph = document.querySelector('[data-photo-input="' + room + '"]');
+    var fi = document.querySelector('[data-file-input="' + room + '"]');
+    if (ph) ph.value = '';
+    if (fi) fi.value = '';
+    paintChip(room);
+  }
+  function attachState(room, msg, cls) {
+    var el = orderStateEl(room);
+    if (el) { el.textContent = msg; el.className = 'to-state ' + (cls || ''); }
+  }
+  function b64FromDataUrl(u) { var i = String(u || '').indexOf(','); return i >= 0 ? String(u).slice(i + 1) : ''; }
+  function shrinkImage(file, cb) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var s = Math.min(1, MAX_IMAGE_EDGE / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s));
+        c.height = Math.max(1, Math.round(h * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        cb(b64FromDataUrl(c.toDataURL('image/jpeg', 0.82)));
+      } catch (e) { URL.revokeObjectURL(url); cb(''); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(''); };
+    img.src = url;
+  }
+  function readAttachment(room, file, isImage) {
+    if (!file) return;
+    var name = String(file.name || (isImage ? 'صورة.jpg' : 'ملف')).slice(0, 120);
+    var mime = String(file.type || (isImage ? 'image/jpeg' : 'application/octet-stream'));
+    if (!isImage && file.size > MAX_FILE_BYTES) {
+      clearAttachment(room);
+      attachState(room, 'الملف أكبر من ٨ ميجا. صغّره شوية وجرّب تاني.', 'is-fail');
+      return;
+    }
+    attachState(room, 'بنجهّز المرفق…', 'is-sending');
+    var done = function (b64) {
+      if (!b64) { attachState(room, 'مقدرتش أقرا الملف ده.', 'is-fail'); return; }
+      attachments[room] = { name: name, mime: isImage ? 'image/jpeg' : mime, b64: b64 };
+      paintChip(room);
+      attachState(room, 'المرفق جاهز. اكتب الأمر وابعته في مرة واحدة.', '');
+    };
+    if (isImage) { shrinkImage(file, done); return; }
+    var fr = new FileReader();
+    fr.onload = function () { done(b64FromDataUrl(fr.result)); };
+    fr.onerror = function () { done(''); };
+    fr.readAsDataURL(file);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var ph = t.closest('[data-photo]');
+    if (ph) { var i1 = document.querySelector('[data-photo-input="' + ph.getAttribute('data-photo') + '"]'); if (i1) i1.click(); return; }
+    var fi = t.closest('[data-file]');
+    if (fi) { var i2 = document.querySelector('[data-file-input="' + fi.getAttribute('data-file') + '"]'); if (i2) i2.click(); return; }
+    var cl = t.closest('[data-file-clear]');
+    if (cl) { clearAttachment(cl.getAttribute('data-file-clear')); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var ph = t.getAttribute('data-photo-input');
+    var fi = t.getAttribute('data-file-input');
+    if (ph && t.files && t.files[0]) readAttachment(ph, t.files[0], true);
+    if (fi && t.files && t.files[0]) readAttachment(fi, t.files[0], false);
+  });
+
   var pendingOrder = null;
   function sendOrder(room, text, btn) {
     var cfg = DATA && DATA.team_orders;
@@ -825,13 +932,14 @@
     fetch(cfg.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ id_token: tok, room: room, text: clean })
+      body: JSON.stringify({ id_token: tok, room: room, text: clean, file: (attachments[room] ? { name: attachments[room].name, mime: attachments[room].mime, b64: attachments[room].b64 } : null) })
     }).then(function (r) { return r.json(); }).then(function (res) {
       if (btn) btn.disabled = false;
       var all = ordersLoad();
       var mine = all.filter(function (r) { return r.at === rec.at && r.room === room; })[0];
       if (res && res.ok && res.id) {
-        if (mine) { mine.id = res.id; mine.status = res.status || 'وصل'; mine.state = 'sent'; }
+        if (mine) { mine.id = res.id; mine.status = res.status || 'وصل'; mine.state = 'sent'; mine.file_url = res.file_url || ''; mine.file_id = res.file_id || ''; mine.file_name = res.file_name || ''; }
+        clearAttachment(room);
         ordersSave(all);
         var ta = document.getElementById('to-' + room); if (ta) ta.value = '';
         showOrder(room, mine || rec);
@@ -909,3 +1017,22 @@
     start();
   });
 })();
+
+try {
+  if ('serviceWorker' in navigator) {
+    var swReg = null;
+    var askUpdate = function () { try { if (swReg) swReg.update(); } catch (e) {} };
+    navigator.serviceWorker.ready.then(function (r) { swReg = r; askUpdate(); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      try {
+        if (window.__officeReloaded) return;
+        window.__officeReloaded = true;
+        location.reload();
+      } catch (e) {}
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) askUpdate(); });
+    window.addEventListener('focus', askUpdate);
+    window.addEventListener('online', askUpdate);
+    setInterval(askUpdate, 30 * 60 * 1000);
+  }
+} catch (e) {}
