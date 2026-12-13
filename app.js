@@ -1,0 +1,499 @@
+/* Office app: everything that changes lives in content.json. This file only draws it. */
+(function () {
+  'use strict';
+
+  var HANDOFF = {
+    channel: 'تيليجرام',
+    chat: 'https://t.me/instinct_telegram_bot',
+    shareTitle: 'أمر من مكتب المشاريع'
+  };
+  var LS_GATE = 'office-gate-v1';
+  var LS_UNLOCK = 'office-unlock-v1';
+  var LS_VISIT = 'office-visit-v1';
+  var LS_NEW = 'office-new-rooms-v1';
+  var UNLOCK_DAYS = 30;
+  var DATA = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  /* content may carry <bdi> for latin product names; everything else is escaped */
+  function rich(s) {
+    return esc(s).replace(/&lt;bdi&gt;/g, '<bdi>').replace(/&lt;\/bdi&gt;/g, '</bdi>');
+  }
+  function store(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; } }
+
+  /* ---------------- order handoff (one channel object to swap) ---------------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = text; area.setAttribute('readonly', '');
+      area.style.position = 'fixed'; area.style.top = '-1000px';
+      document.body.appendChild(area); area.select();
+      try { document.execCommand('copy') ? resolve() : reject(new Error('copy')); }
+      catch (e) { reject(e); }
+      document.body.removeChild(area);
+    });
+  }
+
+  function handoff(text, statusEl, doneMessage) {
+    var fallback = function () {
+      copyText(text).then(function () {
+        if (statusEl) statusEl.textContent = 'اتنسخ. الصقه في محادثة ' + HANDOFF.channel + ' وابعته.';
+      }).catch(function () {
+        if (statusEl) statusEl.textContent = 'انسخ النص وابعته على ' + HANDOFF.channel + '.';
+      });
+      var win = window.open(HANDOFF.chat, '_blank');
+      if (!win) window.location.href = HANDOFF.chat;
+    };
+    if (navigator.share) {
+      navigator.share({ title: HANDOFF.shareTitle, text: text }).then(function () {
+        if (statusEl) statusEl.textContent = doneMessage;
+      }).catch(function (error) {
+        if (error && error.name === 'AbortError') return;
+        fallback();
+      });
+      return;
+    }
+    fallback();
+  }
+
+  /* ---------------- gate ---------------- */
+  function hash(text) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      });
+    }
+    var h = 0;
+    for (var i = 0; i < text.length; i++) { h = ((h << 5) - h + text.charCodeAt(i)) | 0; }
+    return Promise.resolve('f' + h);
+  }
+
+  function locked() {
+    var saved = store(LS_GATE);
+    if (!saved) return 'setup';
+    var until = parseInt(store(LS_UNLOCK) || '0', 10);
+    if (!until || (Date.now() - until) > UNLOCK_DAYS * 864e5) return 'ask';
+    return null;
+  }
+
+  function buildGate(mode) {
+    var gate = document.createElement('div');
+    gate.className = 'gate';
+    gate.id = 'gate';
+    gate.innerHTML = mode === 'setup'
+      ? '<div class="gate-card"><h2>اعمل قفل بسيط للمكتب</h2>' +
+        '<p>اختار رقم من ٤ أرقام هيفتح بيه المكتب على الموبايل ده. الرقم بيتحفظ على جهازك بس.</p>' +
+        '<form class="gate-form" data-gate-setup><input class="gate-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="٤ أرقام" aria-label="الرقم السري" required>' +
+        '<input class="gate-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="كرر الرقم" aria-label="تأكيد الرقم" required>' +
+        '<p class="gate-error" role="alert"></p><button type="submit" class="gate-go">احفظ الرقم وادخل</button></form>' +
+        '<p class="gate-note">القفل ده بيمنع أي حد يلاقي الموبايل مفتوح إنه يدخل المكتب. مش تشفير ولا حماية للملفات، ومش بديل عن قفل شاشة الموبايل.</p></div>'
+      : '<div class="gate-card"><h2>المكتب مقفول</h2>' +
+        '<p>ادخل الرقم اللي عملته.</p>' +
+        '<form class="gate-form" data-gate-ask><input class="gate-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="٤ أرقام" aria-label="الرقم السري" required>' +
+        '<p class="gate-error" role="alert"></p><button type="submit" class="gate-go">افتح المكتب</button></form>' +
+        '<p class="gate-note">القفل ده بيمنع أي حد يلاقي الموبايل مفتوح إنه يدخل المكتب. مش تشفير ولا حماية للملفات.</p></div>';
+    document.body.appendChild(gate);
+    document.body.classList.add('gated');
+
+    var form = gate.querySelector('form');
+    var error = gate.querySelector('.gate-error');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var inputs = form.querySelectorAll('input');
+      var first = (inputs[0].value || '').trim();
+      if (!/^\d{4}$/.test(first)) { error.textContent = 'الرقم لازم يكون ٤ أرقام.'; return; }
+      if (mode === 'setup') {
+        var second = (inputs[1].value || '').trim();
+        if (first !== second) { error.textContent = 'الرقمين مش زي بعض.'; return; }
+        hash('office:' + first).then(function (digest) {
+          store(LS_GATE, digest);
+          store(LS_UNLOCK, String(Date.now()));
+          unlock(gate);
+        });
+        return;
+      }
+      hash('office:' + first).then(function (digest) {
+        if (digest === store(LS_GATE)) { store(LS_UNLOCK, String(Date.now())); unlock(gate); }
+        else { error.textContent = 'الرقم مش صح.'; inputs[0].value = ''; inputs[0].focus(); }
+      });
+    });
+    setTimeout(function () { var f = gate.querySelector('input'); if (f) f.focus(); }, 60);
+  }
+
+  function unlock(gate) {
+    gate.classList.add('gone');
+    document.body.classList.remove('gated');
+    setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 260);
+  }
+
+  function wireLockButton() {
+    var btn = document.getElementById('lock-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      store(LS_UNLOCK, '0');
+      if (!document.getElementById('gate')) buildGate('ask');
+    });
+  }
+
+  /* ---------------- brief: first open of the day ---------------- */
+  function renderBrief(data) {
+    var host = document.getElementById('brief');
+    if (!host) return;
+    var today = new Date().toISOString().slice(0, 10);
+    var last = store(LS_VISIT);
+    store(LS_VISIT, today);
+    if (last === today) { host.hidden = true; return; }
+    var moves = (data.brief && data.brief.moves) || [];
+    var fresh = moves.filter(function (m) { return !last || (m.at || '') >= last; });
+    if (!fresh.length) fresh = moves.slice(0, 2);
+    if (!fresh.length) { host.hidden = true; return; }
+    var waiting = (data.waiting || []).length;
+    host.innerHTML = '<p class="brief-head">موجز اليوم</p><ul class="brief-list">' +
+      fresh.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') +
+      '</ul>' + (waiting ? '<p class="brief-foot">ومستني قرار منك في ' + waiting + ' حاجة.</p>' : '');
+    host.hidden = false;
+  }
+
+  /* ---------------- waiting strip ---------------- */
+  function renderWaiting(data) {
+    var host = document.getElementById('waiting');
+    if (!host) return;
+    var items = data.waiting || [];
+    if (!items.length) { host.hidden = true; return; }
+    host.innerHTML = '<p class="waiting-head">محتاج قرار منك</p><div class="waiting-items">' +
+      items.map(function (item) {
+        return '<button type="button" class="waiting-item" data-report="' + esc(item.room) + '">' +
+          '<span class="waiting-dot" aria-hidden="true"></span>' + esc(item.text) + '</button>';
+      }).join('') + '</div>';
+    host.hidden = false;
+  }
+
+  /* ---------------- progress ---------------- */
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+  }
+  function progressLabel(p) {
+    if (!p || !p.total) return '';
+    var unit = (p.total !== 1 && p.total !== 2 && p.unitPlural) ? p.unitPlural : (p.unit || '');
+    return ar(p.done) + ' من ' + ar(p.total) + (unit ? ' ' + unit : '');
+  }
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function fillDate() {
+    var el = document.getElementById('close-date');
+    if (!el) return;
+    var d = new Date();
+    el.textContent = ar(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear());
+  }
+  function progressBar(p, cls) {
+    if (!p || !p.total) return '';
+    var pct = Math.max(0, Math.min(100, Math.round((p.done / p.total) * 100)));
+    return '<span class="' + (cls || 'prog') + '" role="img" aria-label="' + esc(progressLabel(p)) + '">' +
+      '<span class="prog-track"><span class="prog-fill" style="width:' + pct + '%"></span></span>' +
+      '<span class="prog-num">' + esc(progressLabel(p)) + '</span></span>';
+  }
+
+  /* ---------------- zones over the video ---------------- */
+  function renderZones(data) {
+    var host = document.getElementById('zones');
+    if (!host) return;
+    var html = '';
+    (data.rooms || []).forEach(function (room) {
+      if (!room.zone) return;
+      var z = room.zone, h = room.hotspot || [50, 55];
+      html += '<div class="floor" data-report="' + esc(room.id) + '" style="left:' + z[0] + '%;top:' + z[1] + '%;width:' + z[2] + '%;height:' + z[3] + '%">' +
+        '<span class="door" aria-hidden="true"></span>' +
+        '<span class="floor-label">' + esc(room.name) + '</span>' +
+        (room.progress ? '<span class="floor-prog">' + progressBar(room.progress, 'prog prog-mini') + '</span>' : '') +
+        '<span class="hotspot" aria-hidden="true" style="left:' + h[0] + '%;top:' + h[1] + '%"></span>' +
+        '</div>';
+    });
+    if (data.ceo && data.ceo.zone) {
+      var c = data.ceo.zone;
+      html += '<div class="floor ceo-floor" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + '%;height:' + c[3] + '%">' +
+        '<span class="floor-label ceo-label">' + esc(data.ceo.label) + '</span></div>';
+    }
+    host.innerHTML = html;
+  }
+
+  function renderVacant(data) {
+    var host = document.getElementById('vacant');
+    if (!host) return;
+    var made = {};
+    try { made = JSON.parse(store(LS_NEW) || '{}'); } catch (e) { made = {}; }
+    host.innerHTML = (data.vacant || []).map(function (v) {
+      var state = made[v.id] ? 'قيد التأسيس' : 'فاضية';
+      return '<button type="button" class="vacant-room" data-new-room="' + esc(v.id) + '" data-new-label="' + esc(v.name) + '">' +
+        '<span class="vno">' + esc(v.name) + '</span><span class="vstate">' + esc(state) + '</span></button>';
+    }).join('');
+  }
+
+  /* ---------------- reports ---------------- */
+  function reportHtml(room) {
+    var rows = (room.report || []).map(function (pair) {
+      return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + rich(pair[1]) + '</dd></div>';
+    }).join('');
+    var shelf = '';
+    if (room.deliverables && room.deliverables.length) {
+      shelf = '<div class="shelf"><p class="shelf-head">شلفة التسليمات</p><ul class="shelf-list">' +
+        room.deliverables.map(function (d) {
+          if (d.href) {
+            return '<li><a class="shelf-link" href="' + esc(d.href) + '" target="_blank" rel="noopener noreferrer">' +
+              esc(d.title) + '<span class="shelf-arrow" aria-hidden="true">↗</span></a>' +
+              (d.note ? '<span class="shelf-note">' + esc(d.note) + '</span>' : '') + '</li>';
+          }
+          return '<li><span class="shelf-link is-pending">' + esc(d.title) + '</span>' +
+            (d.note ? '<span class="shelf-note">' + esc(d.note) + '</span>' : '') + '</li>';
+        }).join('') + '</ul></div>';
+    }
+    var prog = room.progress && room.progress.total
+      ? '<div class="report-prog"><p class="report-prog-head">التقدم</p>' + progressBar(room.progress, 'prog prog-wide') + '</div>'
+      : '';
+    return '<div class="report" id="report-' + esc(room.id) + '" role="dialog" aria-modal="true" aria-labelledby="report-title-' + esc(room.id) + '" hidden>' +
+      '<div class="report-card">' +
+        '<div class="report-head">' +
+          '<span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></span>' +
+          '<div><strong id="report-title-' + esc(room.id) + '">تقرير ' + esc(room.worker.who) + '</strong><span>' + esc(room.worker.role) + ' · ' + esc(room.name) + '</span></div>' +
+          '<button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>' +
+        '</div>' +
+        '<dl class="report-fields">' + rows + '</dl>' +
+        prog + shelf +
+        '<button type="button" class="report-order" data-order-for="' + esc(room.id) + '">أعطي ' + esc(room.worker.who) + ' أمر</button>' +
+        '<p class="report-sign">— ' + esc(room.worker.who) + '</p>' +
+        '<p class="report-foot">الكلام ده نفس حالة الغرفة، بس بصوت اللي شغّال جواها.</p>' +
+      '</div></div>';
+  }
+
+  function vacantReport(data, id, label) {
+    var rows = (data.vacant_report || []).map(function (pair) {
+      return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
+    }).join('');
+    return '<div class="report" id="report-' + esc(id) + '" role="dialog" aria-modal="true" aria-labelledby="report-title-' + esc(id) + '" hidden>' +
+      '<div class="report-card">' +
+        '<div class="report-head">' +
+          '<span class="report-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2 3"/></svg></span>' +
+          '<div><strong id="report-title-' + esc(id) + '">' + esc(label) + '</strong><span>غرفة من غير مشروع</span></div>' +
+          '<button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>' +
+        '</div>' +
+        '<dl class="report-fields">' + rows + '</dl>' +
+      '</div></div>';
+  }
+
+  function renderReports(data) {
+    var host = document.getElementById('reports');
+    if (!host) return;
+    var html = (data.rooms || []).map(reportHtml).join('');
+    html += (data.vacant || []).map(function (v) { return vacantReport(data, v.id, v.name); }).join('');
+    host.innerHTML = html;
+  }
+
+  /* ---------------- rooms guide below the scene ---------------- */
+  function renderGuide(data) {
+    var host = document.getElementById('rooms-list');
+    if (!host) return;
+    host.innerHTML = (data.rooms || []).map(function (room) {
+      var fields = (room.fields || []).map(function (pair) {
+        return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + rich(pair[1]) + '</dd></div>';
+      }).join('');
+      var prog = room.progress && room.progress.total
+        ? '<div class="guide-prog">' + progressBar(room.progress, 'prog prog-wide') + '</div>' : '';
+      return '<details class="room ' + esc(room.tone || '') + '" id="room-' + esc(room.id) + '">' +
+        '<summary><span class="room-label"><span class="room-number">غرفة ' + esc(room.no) + '</span><strong>' + esc(room.name) + '</strong></span>' +
+        '<span class="status">' + esc(room.status) + '</span><span class="chevron" aria-hidden="true"></span></summary>' +
+        '<div class="room-body">' + prog +
+        '<button type="button" class="scene-btn" data-report="' + esc(room.id) + '" aria-haspopup="dialog">' +
+        '<span class="scene-hint">افتح التقرير</span></button>' +
+        '<dl class="fields">' + fields + '</dl>' +
+        orderBox(room) + '</div></details>';
+    }).join('');
+  }
+
+  function orderBox(room) {
+    return '<div class="cmd" data-room-name="' + esc(room.name) + '" data-worker="' + esc(room.worker.who) + '">' +
+      '<label class="cmd-label" for="cmd-' + esc(room.id) + '">أمر لـ' + esc(room.worker.who) + '</label>' +
+      '<textarea id="cmd-' + esc(room.id) + '" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>' +
+      '<div class="cmd-row"><button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>' +
+      '<button type="button" class="cmd-copy" data-cmd-copy>انسخ</button></div>' +
+      '<p class="cmd-status" role="status"></p>' +
+      '<p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على ' + HANDOFF.channel + ' ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p></div>';
+  }
+
+  /* ---------------- new project form ---------------- */
+  function openNewRoom(id, label) {
+    var existing = document.getElementById('newproj');
+    if (existing) existing.parentNode.removeChild(existing);
+    var box = document.createElement('div');
+    box.className = 'report';
+    box.id = 'newproj';
+    box.innerHTML = '<div class="report-card">' +
+      '<div class="report-head"><span class="report-avatar" aria-hidden="true">＋</span>' +
+      '<div><strong>مشروع جديد في ' + esc(label) + '</strong><span>اسم المشروع وسطر واحد عنه</span></div>' +
+      '<button type="button" class="report-close" data-close aria-label="اقفل">×</button></div>' +
+      '<form class="newproj-form"><label class="cmd-label" for="np-name">اسم المشروع</label>' +
+      '<input id="np-name" class="np-input" maxlength="60" required placeholder="مثال: متجر القهوة">' +
+      '<label class="cmd-label" for="np-line">سطر عنه</label>' +
+      '<textarea id="np-line" class="np-input" rows="2" maxlength="160" required placeholder="فكرة المشروع في سطر"></textarea>' +
+      '<p class="cmd-status" role="status"></p>' +
+      '<button type="submit" class="cmd-send">ابعت للمكتب</button>' +
+      '<p class="cmd-note">الفورم مش بيسجّل حاجة لوحده. بيبعت الطلب على ' + HANDOFF.channel + '، والغرفة تفضل «قيد التأسيس» لحد ما أرد عليك.</p></form></div>';
+    document.body.appendChild(box);
+    document.body.classList.add('locked');
+    box.hidden = false;
+    var form = box.querySelector('form');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var name = (box.querySelector('#np-name').value || '').trim();
+      var line = (box.querySelector('#np-line').value || '').trim();
+      var status = box.querySelector('.cmd-status');
+      if (!name || !line) { status.textContent = 'اكتب الاسم والسطر.'; return; }
+      var text = 'مشروع جديد - ' + label + ': ' + name + ' — ' + line;
+      var made = {};
+      try { made = JSON.parse(store(LS_NEW) || '{}'); } catch (e) { made = {}; }
+      made[id] = name;
+      store(LS_NEW, JSON.stringify(made));
+      handoff(text, status, 'اتبعت. الغرفة هتفضل قيد التأسيس لحد ما أرد عليك.');
+      renderVacant(DATA);
+    });
+    var first = box.querySelector('input');
+    if (first) first.focus();
+  }
+
+  /* ---------------- report open/close + order + new room wiring ---------------- */
+  function wireUi() {
+    var openReport = null, lastFocus = null;
+    function closeReport() {
+      if (!openReport) return;
+      openReport.hidden = true; openReport = null;
+      document.body.classList.remove('locked');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      lastFocus = null;
+    }
+    document.addEventListener('click', function (event) {
+      var trigger = event.target.closest ? event.target.closest('[data-report]') : null;
+      if (trigger) {
+        event.preventDefault();
+        var floorEl = trigger.closest ? trigger.closest('.floor') : null;
+        if (floorEl) { floorEl.classList.add('is-open'); setTimeout(function () { floorEl.classList.remove('is-open'); }, 1200); }
+        var target = document.getElementById('report-' + trigger.getAttribute('data-report'));
+        if (!target) return;
+        closeReport();
+        lastFocus = trigger; openReport = target;
+        target.hidden = false; document.body.classList.add('locked');
+        var closer = target.querySelector('[data-close]');
+        if (closer) closer.focus();
+        return;
+      }
+      var newRoom = event.target.closest ? event.target.closest('[data-new-room]') : null;
+      if (newRoom) {
+        event.preventDefault();
+        openNewRoom(newRoom.getAttribute('data-new-room'), newRoom.getAttribute('data-new-label'));
+        return;
+      }
+      if (event.target.closest && event.target.closest('[data-close]')) {
+        event.preventDefault();
+        var card = event.target.closest('.report');
+        if (card && card.id === 'newproj') { card.parentNode.removeChild(card); document.body.classList.remove('locked'); return; }
+        closeReport(); return;
+      }
+      if (openReport && event.target === openReport) closeReport();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        var np = document.getElementById('newproj');
+        if (np) { np.parentNode.removeChild(np); document.body.classList.remove('locked'); return; }
+        closeReport();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      var send = event.target.closest ? event.target.closest('[data-cmd-send]') : null;
+      var copy = event.target.closest ? event.target.closest('[data-cmd-copy]') : null;
+      if (!send && !copy) return;
+      var box = (send || copy).closest('.cmd');
+      if (!box) return;
+      var field = box.querySelector('.cmd-input');
+      var order = (field && field.value ? field.value : '').trim();
+      var status = box.querySelector('.cmd-status');
+      if (!order) { if (field) field.focus(); if (status) status.textContent = 'اكتب الأمر الأول.'; return; }
+      var text = 'أمر لمكتب المشاريع - غرفة ' + (box.getAttribute('data-room-name') || '') + ' (' + (box.getAttribute('data-worker') || '') + '): ' + order;
+      if (copy) {
+        copyText(text).then(function () { if (status) status.textContent = 'اتنسخ. الصقه في محادثة ' + HANDOFF.channel + '.'; })
+          .catch(function () { if (status) status.textContent = 'انسخ الأمر من الخانة.'; });
+        return;
+      }
+      handoff(text, status, 'لو بعتّه، التقرير هيتحدّث بعد ما أشتغل عليه.');
+    });
+    var orderFromReport = document.querySelectorAll('.report');
+    document.addEventListener('click', function (event) {
+      var btn = event.target.closest ? event.target.closest('[data-order-for]') : null;
+      if (!btn) return;
+      var id = btn.getAttribute('data-order-for');
+      var guide = document.getElementById('room-' + id);
+      var box = guide ? guide.querySelector('.cmd') : null;
+      var card = btn.closest('.report');
+      if (card) { card.hidden = true; document.body.classList.remove('locked'); }
+      if (guide) guide.open = true;
+      if (box) {
+        box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        var f = box.querySelector('.cmd-input');
+        if (f) f.focus();
+      }
+    });
+  }
+
+  function b64Blob(b64, type) {
+    var bin = atob(b64), n = bin.length, arr = new Uint8Array(n);
+    for (var i = 0; i < n; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: type });
+  }
+  function wireMedia() {
+    try {
+      var still = document.querySelector('.scene-still');
+      if (still && window.OFFICE_STILL) still.src = URL.createObjectURL(b64Blob(window.OFFICE_STILL, 'image/jpeg'));
+      var vid = document.querySelector('.scene-video');
+      if (vid && window.OFFICE_CLIP) {
+        vid.src = URL.createObjectURL(b64Blob(window.OFFICE_CLIP, 'video/mp4'));
+        vid.load();
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- boot ---------------- */
+  function render(data) {
+    renderBrief(data);
+    renderWaiting(data);
+    renderZones(data);
+    renderVacant(data);
+    renderReports(data);
+    renderGuide(data);
+    var scene = document.getElementById('office-scene');
+    if (scene) scene.setAttribute('data-ready', '1');
+  }
+
+  function start() {
+    fetch('./content.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
+      DATA = data;
+      render(data);
+    }).catch(function () {
+      var host = document.getElementById('waiting');
+      if (host) { host.hidden = false; host.innerHTML = '<p class="waiting-head">محتاج نت وصل</p><p class="brief-foot">محتوى المكتب مش متاح دلوقتي. افتح الصفحة وأنت متصل مرة، وبعدها هتشتغل أوفلاين.</p>'; }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var mode = locked();
+    if (mode) buildGate(mode);
+    wireLockButton();
+    wireUi();
+    fillDate();
+    wireMedia();
+    start();
+  });
+})();
