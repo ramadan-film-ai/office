@@ -1,10 +1,12 @@
-const CACHE = 'office-v20';
+const CACHE = 'office-v23';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './scene.mp4',
-  './scene.jpg',
+  './content.json',
+  './app.js',
+  './3-scene.mp4',
+  './3-scene.jpg',
   './amb.mp3',
   './icons/icon-192.png',
   './icons/icon-512.png',
