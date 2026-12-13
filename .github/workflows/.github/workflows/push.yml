@@ -1,0 +1,31 @@
+name: office-push
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: install web-push
+        run: npm install web-push@3.6.7 --no-save --no-audit --no-fund
+      - name: send
+        env:
+          API: ${{ secrets.OFFICE_API }}
+          TOKEN: ${{ secrets.OFFICE_TOKEN }}
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: node scripts/push.mjs
+      - name: save state
+        run: |
+          git config user.name office-bot
+          git config user.email office-bot@users.noreply.github.com
+          git add .push-state.json || true
+          git diff --cached --quiet || git commit -m "push state"
+          git push || true
