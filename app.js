@@ -1400,6 +1400,50 @@
       go(t);
     });
   }
+  function shLoadDups() {
+    var ep = shEndpoint();
+    var box = shNode('[data-sh-dups]');
+    if (!ep || !box) return;
+    var tab = SH.tab, from = 1, all = [], guard = 0, done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      var byId = {}, byInv = {}, blanks = 0, idCells = 0, invCells = 0;
+      for (var i = 0; i < all.length; i++) {
+        var r = all[i] || [];
+        var inv = String(r[2] == null ? '' : r[2]).trim();
+        var nm = String(r[3] == null ? '' : r[3]).trim();
+        var idn = String(r[4] == null ? '' : r[4]).trim();
+        if (inv === 'رقم الفاتورة' || (!inv && !nm)) continue;
+        if (!idn) { blanks++; continue; }
+        byId[idn] = (byId[idn] || 0) + 1;
+        if (inv) byInv[inv] = (byInv[inv] || 0) + 1;
+      }
+      var idDups = 0, invDups = 0;
+      Object.keys(byId).forEach(function (k) { if (byId[k] > 1) { idDups++; idCells += byId[k]; } });
+      Object.keys(byInv).forEach(function (k) { if (byInv[k] > 1) { invDups++; invCells += byInv[k]; } });
+      var bits = [];
+      if (idDups) bits.push(idDups + ' رقم هوية مكرر في ' + idCells + ' صف');
+      if (invDups) bits.push(invDups + ' رقم فاتورة مكرر في ' + invCells + ' صف');
+      if (blanks) bits.push(blanks + ' صف من غير رقم هوية');
+      if (!bits.length) { box.hidden = true; box.textContent = ''; return; }
+      box.textContent = 'تحذير: ' + bits.join(' · ') + '. الخانات المكررة ملوّنة في الشيت، ومحدش اتشال.';
+      box.hidden = false;
+    }
+    function step() {
+      guard++;
+      if (guard > 12) { finish(); return; }
+      var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(tab) + '&from=' + from + '&count=500';
+      fetch(url, { cache: 'no-store' }).then(readJson_).then(function (res) {
+        if (!res || !res.ok || !res.rows) { finish(); return; }
+        all = all.concat(res.rows);
+        if (!res.total_rows || res.to >= res.total_rows) { finish(); return; }
+        from = res.to + 1;
+        step();
+      }).catch(function () { finish(); });
+    }
+    step();
+  }
   function renderSheetRoom() {
     var host = document.getElementById('sheet-room');
     if (!host) return;
@@ -1407,6 +1451,7 @@
     host.innerHTML = '<div class="sh-head"><strong>شيت الفواتير</strong><span class="sh-state" data-sh-state></span></div>' +
       '<div class="sh-tabs" data-sh-tabs></div>' +
       '<div class="sh-bar"><span class="sh-ref" data-sh-ref>—</span><span class="sh-val" data-sh-val>دوس على أي خانة تختارها، ودوس تاني تعدّلها</span></div>' +
+      '<p class="sh-dups" data-sh-dups hidden></p>' +
       '<div class="sh-wrap" data-sh-table></div>' +
       '<div class="sh-actions"><button type="button" class="sh-more" data-sh-more>زوّد صفوف</button>' +
       '<button type="button" class="sh-addbtn" data-sh-addbtn>أضف صف</button>' +
@@ -1419,6 +1464,7 @@
     fetch(ep + '?api=invtabs&token=' + encodeURIComponent(shKey()), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       if (res && res.ok && res.tabs) {
         SH.tabs = res.tabs;
+        try { shLoadDups(); } catch (e) {}
         var has = SH.tabs.some(function (t) { return t.name === SH.tab; });
         if (!has) SH.tab = (SH.tabs[0] || {}).name || 'Sheet1';
         shPaintTabs();
