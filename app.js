@@ -405,8 +405,9 @@
       }).join('');
       var prog = room.progress && room.progress.total
         ? '<div class="guide-prog">' + progressBar(room.progress, 'prog prog-wide') + '</div>' : '';
+      var rIcon = '<span class="room-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg></span>';
       return '<details class="room ' + esc(room.tone || '') + '" id="room-' + esc(room.id) + '">' +
-        '<summary><span class="room-label"><span class="room-number">غرفة ' + esc(room.no) + '</span><strong>' + esc(room.name) + '</strong></span>' +
+        '<summary>' + rIcon + '<span class="room-label"><span class="room-number">غرفة ' + esc(room.no) + '</span><strong>' + esc(room.name) + '</strong></span>' +
         '<span class="status">' + esc(room.status) + '</span><span class="chevron" aria-hidden="true"></span></summary>' +
         '<div class="room-body">' + prog +
         '<button type="button" class="scene-btn" data-report="' + esc(room.id) + '" aria-haspopup="dialog">' +
