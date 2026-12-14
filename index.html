@@ -297,6 +297,57 @@
   .door{transition:none}
 }
 
+
+.chat{margin:1rem .2rem;padding:.7rem .7rem .8rem;border:1px solid #cddcd6;background:#f2f7f4;border-radius:12px}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.chat-head strong{font-size:.92rem;color:#2f4b45}
+.chat-badge{background:#a8543f;color:#fff;border-radius:999px;font-size:.66rem;padding:.06rem .42rem;font-weight:700}
+.chat-sub{margin:.2rem 0 .55rem;font-size:.72rem;color:#7b8783}
+.chat-list{max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:.45rem;padding:.45rem;background:#fffdf9;border:1px solid #dbe7e1;border-radius:10px}
+.chat-msg{max-width:86%;padding:.45rem .62rem;border-radius:11px;font-size:.84rem;line-height:1.7;word-break:break-word}
+.chat-msg.is-user{align-self:flex-start;background:#e7f1ec;border:1px solid #cfe0d9;color:#12211f}
+.chat-msg.is-bot{align-self:flex-end;background:#f7f0dd;border:1px solid #e3d5b0;color:#3a2f16}
+.chat-meta{display:block;font-size:.63rem;color:#8a9a94;margin-top:.18rem}
+.chat-file img{max-width:100%;border-radius:8px;margin-top:.35rem;display:block}
+.chat-empty{margin:0;padding:.9rem .4rem;text-align:center;font-size:.76rem;color:#8a9a94}
+.chat-input{width:100%;font:inherit;font-size:.88rem;line-height:1.6;padding:.5rem .6rem;border:1px solid #b9ccc5;border-radius:8px;background:#fffdf9;color:var(--ink);resize:vertical;min-height:46px;margin-top:.5rem}
+.chat-input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.chat-row{display:flex;align-items:center;gap:.5rem;margin-top:.45rem}
+.chat-send{font:inherit;font-size:.84rem;font-weight:700;border-radius:8px;padding:.5rem 1rem;background:var(--teal);color:#fff;border:1px solid transparent;cursor:pointer}
+.chat-state{font-size:.72rem;color:#5c726c}
+.chat-state.is-fail{color:#a8543f}
+.chat-state.is-sent{color:#2c7a5b}
+
+.sheetroom{margin:1rem .2rem;padding:.7rem;border:1px solid #cddcd6;background:#f2f7f4;border-radius:12px}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.sh-head strong{font-size:.92rem;color:#2f4b45}
+.sh-state{font-size:.7rem;color:#5c726c}
+.sh-state.is-fail{color:#a8543f}
+.sh-state.is-sent{color:#2c7a5b}
+.sh-tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.45rem .1rem;margin-top:.2rem}
+.sh-tab{flex:0 0 auto;font:inherit;font-size:.74rem;padding:.3rem .6rem;border-radius:999px;border:1px solid #b9ccc5;background:#fffdf9;color:#2f4b45;cursor:pointer}
+.sh-tab.is-on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sh-wrap{overflow:auto;max-height:60vh;border:1px solid #dbe7e1;border-radius:10px;background:#fffdf9;-webkit-overflow-scrolling:touch}
+.sh-table{border-collapse:separate;border-spacing:0;font-size:.76rem;min-width:640px;width:100%}
+.sh-table thead th{position:sticky;top:0;z-index:2;background:#e7f1ec;color:#2f4b45;font-weight:700;text-align:right;padding:.4rem .45rem;border-bottom:1px solid #cfe0d9;white-space:nowrap}
+.sh-table td{padding:.38rem .45rem;border-bottom:1px solid #eef4f1;white-space:nowrap;color:#12211f}
+.sh-table tr:nth-child(even) td{background:#fbfefc}
+.sh-table .sh-num{background:#f2f7f4;color:#7b8783;font-size:.68rem;text-align:center;position:sticky;right:0;z-index:1}
+.sh-table thead .sh-num{z-index:3}
+.sh-cell{cursor:text}
+.sh-cell:focus{outline:2px solid var(--teal);outline-offset:-2px}
+.sh-edit{width:100%;min-width:70px;font:inherit;font-size:.76rem;padding:.1rem .2rem;border:1px solid var(--teal);border-radius:4px}
+.sh-actions{display:flex;gap:.45rem;margin-top:.5rem}
+.sh-more,.sh-addbtn{font:inherit;font-size:.78rem;font-weight:600;padding:.45rem .8rem;border-radius:8px;cursor:pointer;border:1px solid #b9ccc5;background:#fffdf9;color:#2f4b45}
+.sh-addbtn{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sh-add{margin-top:.55rem;padding:.55rem;border:1px solid #dbe7e1;border-radius:10px;background:#fffdf9;display:grid;gap:.4rem}
+.sh-add-f{display:grid;gap:.15rem;font-size:.7rem;color:#5c726c}
+.sh-add-f input{font:inherit;font-size:.8rem;padding:.35rem .45rem;border:1px solid #b9ccc5;border-radius:6px}
+.sh-add-row{display:flex;gap:.4rem}
+.sh-save{font:inherit;font-size:.78rem;font-weight:700;padding:.4rem .8rem;border-radius:8px;background:var(--teal);color:#fff;border:0;cursor:pointer}
+.sh-cancel{font:inherit;font-size:.78rem;padding:.4rem .8rem;border-radius:8px;background:#fffdf9;border:1px solid #b9ccc5;color:#2f4b45;cursor:pointer}
+.sh-note{margin:.5rem 0 0;font-size:.68rem;line-height:1.6;color:#7b8783}
+.sh-empty{margin:0;padding:1rem;text-align:center;font-size:.76rem;color:#8a9a94}
 </style>
 </head>
 <body>
@@ -309,6 +360,8 @@
 
   <section id="brief" class="brief" hidden></section>
   <section id="waiting" class="waiting" hidden></section>
+  <section id="chat-room" class="chat" hidden></section>
+  <section id="sheet-room" class="sheetroom" hidden></section>
 
   <div class="office-scene" id="office-scene">
   <div class="building">
