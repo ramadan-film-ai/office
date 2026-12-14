@@ -1330,6 +1330,32 @@
     });
     inp.addEventListener('blur', commit);
   }
+
+  function shDownloadXlsx() {
+    var ep = shEndpoint();
+    if (!ep) return;
+    shState('بنجهّز ملف الإكسل…', '');
+    fetch(ep + '?api=xlsx&token=' + encodeURIComponent(shKey()) + '&n=' + Date.now(), { cache: 'no-store' })
+      .then(readJson_)
+      .then(function (res) {
+        if (!res || !res.ok || !res.b64) { shState(failText_(res), 'is-fail'); return; }
+        var bin = atob(res.b64);
+        var n = bin.length;
+        var arr = new Uint8Array(n);
+        for (var i = 0; i < n; i++) arr[i] = bin.charCodeAt(i);
+        var blob = new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = res.name || 'فواتير.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+        shState('اتنزّل: ' + (res.name || '') + ' · ' + Math.round((res.size || n) / 1024) + ' كيلو', 'is-sent');
+      })
+      .catch(function (err) { shState(failText_(null, err), 'is-fail'); });
+  }
+
   function shAddRow() {
     var head = SH.rows[0] || [];
     var host = shNode('[data-sh-add]');
@@ -1378,7 +1404,8 @@
       '<div class="sh-bar"><span class="sh-ref" data-sh-ref>—</span><span class="sh-val" data-sh-val>دوس على أي خانة تختارها، ودوس تاني تعدّلها</span></div>' +
       '<div class="sh-wrap" data-sh-table></div>' +
       '<div class="sh-actions"><button type="button" class="sh-more" data-sh-more>زوّد صفوف</button>' +
-      '<button type="button" class="sh-addbtn" data-sh-addbtn>أضف صف</button></div>' +
+      '<button type="button" class="sh-addbtn" data-sh-addbtn>أضف صف</button>' +
+      '<button type="button" class="sh-xlsx" data-sh-xlsx>نزّل Excel</button></div>' +
       '<div data-sh-add hidden></div>' +
       '<div class="to-signin" data-sh-signin hidden></div>' +
       '<p class="sh-note">التعديل بيمشي على نسخة الشيت المحفوظة على درايف. دوس على أي خانة وعدّلها، والتغيير بيتحفظ لوحده.</p>';
@@ -1417,6 +1444,7 @@
       return;
     }
     if (t.closest('[data-sh-more]')) { shLoadMore(); return; }
+    if (t.closest('[data-sh-xlsx]')) { shDownloadXlsx(); return; }
     if (t.closest('[data-sh-addbtn]')) { shAddRow(); return; }
     if (t.closest('[data-sh-save]')) { shSaveRow(); return; }
     if (t.closest('[data-sh-cancel]')) { var a = shNode('[data-sh-add]'); if (a) { a.hidden = true; a.innerHTML = ''; } return; }
