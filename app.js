@@ -1425,18 +1425,23 @@
         var idn = String(r[4] == null ? '' : r[4]).trim();
         if (inv === 'رقم الفاتورة' || (!inv && !nm)) continue;
         if (!idn) { blanks++; continue; }
-        byId[idn] = (byId[idn] || 0) + 1;
+        if (!byId[idn]) byId[idn] = { n: 0, names: {} };
+        byId[idn].n++;
+        byId[idn].names[nm] = 1;
         if (inv) byInv[inv] = (byInv[inv] || 0) + 1;
       }
       var idDups = 0, invDups = 0;
-      Object.keys(byId).forEach(function (k) { if (byId[k] > 1) { idDups++; idCells += byId[k]; } });
+      Object.keys(byId).forEach(function (k) {
+        var g = byId[k];
+        if (g.n > 1 && Object.keys(g.names).length > 1) { idDups++; idCells += g.n; }
+      });
       Object.keys(byInv).forEach(function (k) { if (byInv[k] > 1) { invDups++; invCells += byInv[k]; } });
       var bits = [];
-      if (idDups) bits.push(idDups + ' رقم هوية مكرر في ' + idCells + ' صف');
       if (invDups) bits.push(invDups + ' رقم فاتورة مكرر في ' + invCells + ' صف');
+      if (idDups) bits.push(idDups + ' رقم هوية على اسمين مختلفين في ' + idCells + ' صف');
       if (blanks) bits.push(blanks + ' صف من غير رقم هوية');
       if (!bits.length) { box.hidden = true; box.textContent = ''; return; }
-      box.textContent = 'تحذير: ' + bits.join(' · ') + '. الخانات المكررة ملوّنة في الشيت، ومحدش اتشال.';
+      box.textContent = 'تحذير: ' + bits.join('، و ') + '. الأصفر لرقم الفاتورة المكرر، والأحمر لرقم هوية على اسمين مختلفين. ومحدش اتشال.';
       box.hidden = false;
     }
     function step() {
