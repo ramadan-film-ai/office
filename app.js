@@ -1139,10 +1139,13 @@
   }
 
   /* the three feature rooms live in the same list and numbering as the project rooms */
+  var ICON_SHEET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16M15 4v16"></path></svg>';
+  var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-5.2A8 8 0 1 1 21 12z"></path></svg>';
+  var ICON_ARCHIVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"></path></svg>';
   var FEATURE_ROOMS = [
-    { id: 'sheet-room', no: '٦', name: 'شيت الفواتير', sub: 'قراءة وتعديل على نفس ملف درايف' },
-    { id: 'chat-room', no: '٧', name: 'غرفة الشات', sub: 'بيني وبينك' },
-    { id: 'archive-room', no: '٨', name: 'أرشيف الشغل', sub: 'كل الملفات والشيتات' }
+    { id: 'sheet-room', no: '٦', name: 'شيت الفواتير', sub: 'قراءة وتعديل', icon: ICON_SHEET },
+    { id: 'chat-room', no: '٧', name: 'غرفة الشات', sub: 'بيني وبينك', icon: ICON_CHAT },
+    { id: 'archive-room', no: '٨', name: 'أرشيف الشغل', sub: 'كل الملفات والشيتات', icon: ICON_ARCHIVE }
   ];
   function mountFeatureRooms() {
     var list = document.getElementById('rooms-list');
@@ -1153,7 +1156,8 @@
       var wrap = document.createElement('details');
       wrap.className = 'room feature-room';
       wrap.id = 'wrap-' + cfg.id;
-      wrap.innerHTML = '<summary><span class="room-label"><span class="room-number">غرفة ' + cfg.no + '</span><strong>' + esc(cfg.name) + '</strong></span>' +
+      wrap.innerHTML = '<summary><span class="room-icon">' + (cfg.icon || '') + '</span>' +
+        '<span class="room-label"><span class="room-number">غرفة ' + cfg.no + '</span><strong>' + esc(cfg.name) + '</strong></span>' +
         '<span class="status">' + esc(cfg.sub) + '</span><span class="chevron" aria-hidden="true"></span></summary>';
       list.appendChild(wrap);
       wrap.appendChild(sec);
