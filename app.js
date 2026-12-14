@@ -987,6 +987,8 @@
     renderVacant(data);
     renderReports(data);
     renderGuide(data);
+    renderChat();
+    renderSheetRoom();
     var plate = document.getElementById('ceo-plate');
     if (plate && data.ceo) {
       plate.innerHTML = (data.ceo.name ? '<b class="ceo-name">' + esc(data.ceo.name) + '</b>' : '') +
@@ -1000,9 +1002,353 @@
     wireNotifyToggle();
     if (window.__officeTimer) clearInterval(window.__officeTimer);
     window.__officeTimer = setInterval(function () {
-      if (document.visibilityState === 'visible') { refreshOrderStates(); refreshQcErrors(); }
+      if (document.visibilityState === 'visible') { refreshOrderStates(); refreshQcErrors(); if (chatOnScreen) chatLoad(); }
     }, 90000);
   }
+
+
+  /* ---------------- chat room: he writes here, my replies land from the sheet ---------------- */
+  var LS_CHAT = 'office-chat-v1';
+  var LS_CHAT_SEEN = 'office-chat-seen-v1';
+  var chatMsgs = [];
+  var chatOnScreen = false;
+  function chatStore() { try { return JSON.parse(localStorage.getItem(LS_CHAT) || '[]') || []; } catch (e) { return []; } }
+  function chatSave(list) { try { localStorage.setItem(LS_CHAT, JSON.stringify((list || []).slice(-200))); } catch (e) {} }
+  function chatNode(sel) { return document.querySelector(sel); }
+  function chatClock(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var hh = d.getHours(), mm = d.getMinutes();
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function chatBubble(m) {
+    var mine = String(m.sender || 'user') === 'user';
+    var html = '<div class="chat-msg ' + (mine ? 'is-user' : 'is-bot') + '">' + esc(m.text || '');
+    if (m.file_id) {
+      html += '<a class="chat-file" href="' + esc(m.file_url || ('https://drive.google.com/open?id=' + encodeURIComponent(m.file_id))) + '" target="_blank" rel="noopener">' +
+        '<img loading="lazy" alt="' + esc(m.file_name || 'مرفق') + '" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(m.file_id) + '&sz=w400"></a>';
+    }
+    html += '<span class="chat-meta">' + esc(chatClock(m.ts)) + '</span></div>';
+    return html;
+  }
+  function chatPaint() {
+    var list = chatNode('[data-chat-list]');
+    if (!list) return;
+    if (!chatMsgs.length) { list.innerHTML = '<p class="chat-empty">لسه مفيش رسائل. اكتب أول رسالة وأنا هرد عليك هنا.</p>'; return; }
+    list.innerHTML = chatMsgs.map(chatBubble).join('');
+    list.scrollTop = list.scrollHeight;
+  }
+  function chatBadge(n) {
+    var b = chatNode('[data-chat-badge]');
+    if (b) { if (n > 0) { b.hidden = false; b.textContent = n > 9 ? '٩+' : String(n); } else { b.hidden = true; } }
+    try {
+      if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
+      else if (navigator.clearAppBadge) navigator.clearAppBadge();
+    } catch (e) {}
+  }
+  function chatSeenId() { try { return localStorage.getItem(LS_CHAT_SEEN) || ''; } catch (e) { return ''; } }
+  function chatSeenSet(id) { try { localStorage.setItem(LS_CHAT_SEEN, id || ''); } catch (e) {} }
+  function chatUnread() {
+    var seen = chatSeenId();
+    var idx = -1;
+    for (var i = 0; i < chatMsgs.length; i++) { if (chatMsgs[i].message_id === seen) { idx = i; break; } }
+    var n = 0;
+    for (var j = idx + 1; j < chatMsgs.length; j++) { if (String(chatMsgs[j].sender) === 'assistant') n++; }
+    return n;
+  }
+  function chatMarkSeen() {
+    if (chatMsgs.length) chatSeenSet(chatMsgs[chatMsgs.length - 1].message_id);
+    chatBadge(0);
+  }
+  function chatLoad(done) {
+    var cfg = DATA && DATA.team_orders;
+    if (!cfg || !cfg.endpoint) return;
+    var url = cfg.endpoint + '?api=chat&token=' + encodeURIComponent(cfg.read_key || '');
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res || !res.ok || !res.messages) return;
+      chatMsgs = res.messages.slice(-200);
+      chatSave(chatMsgs);
+      chatPaint();
+      if (chatOnScreen) chatMarkSeen(); else chatBadge(chatUnread());
+      if (done) done();
+    }).catch(function () {});
+  }
+  function chatState(msg, cls) {
+    var el = chatNode('[data-chat-state]');
+    if (el) { el.textContent = msg || ''; el.className = 'chat-state ' + (cls || ''); }
+  }
+  function chatSend() {
+    var cfg = DATA && DATA.team_orders;
+    if (!cfg || !cfg.endpoint) return;
+    var ta = chatNode('[data-chat-input]');
+    var text = ta ? String(ta.value || '').trim().slice(0, 2000) : '';
+    var att = attachments['chat'];
+    if (!text && !att) { chatState('اكتب رسالة الأول.', 'is-fail'); return; }
+    chatState('بنبعت…', 'is-sending');
+    var go = function (t) {
+      if (!t) { chatState('محتاج تسجيل الدخول بجوجل عشان الرسالة تتبعت.', 'is-fail'); return; }
+      fetch(cfg.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ id_token: t, type: 'chat', text: text, file: att ? { name: att.name, mime: att.mime, b64: att.b64 } : null })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok) {
+          if (ta) ta.value = '';
+          clearAttachment('chat');
+          chatState('اتبعتت.', 'is-sent');
+          chatLoad(function () { chatMarkSeen(); });
+          return;
+        }
+        if (res && res.error === 'auth') { idTokenClear(); chatState('الجلسة انتهت. دوس ابعت تاني.', 'is-fail'); return; }
+        chatState(res && res.error === 'file' ? 'الملف أكبر من ٨ ميجا. صغّره وجرّب تاني.' : 'مقدرتش أبعت. جرّب تاني.', 'is-fail');
+      }).catch(function () { chatState('مقدرتش أبعت. جرّب تاني.', 'is-fail'); });
+    };
+    var tok = idToken();
+    if (tok) { go(tok); return; }
+    var box = chatNode('[data-chat-signin]');
+    signIn(box).then(function (t) {
+      if (box) { box.hidden = true; box.innerHTML = ''; }
+      go(t);
+    });
+  }
+  function renderChat() {
+    var host = document.getElementById('chat-room');
+    if (!host) return;
+    host.hidden = false;
+    host.innerHTML = '<div class="chat-head"><strong>غرفة الشات</strong>' +
+      '<span class="chat-badge" data-chat-badge hidden>1</span></div>' +
+      '<p class="chat-sub">اكتب هنا وأنا أرد عليك في نفس الغرفة.</p>' +
+      '<div class="chat-list" data-chat-list></div>' +
+      '<textarea class="chat-input" data-chat-input rows="2" maxlength="2000" placeholder="اكتب رسالتك…"></textarea>' +
+      '<div class="to-attach-row">' +
+      '<button type="button" class="to-attach" data-photo="chat" aria-label="صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span>صورة</span></button>' +
+      '<button type="button" class="to-attach" data-file="chat" aria-label="ملف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12.6 19a4.2 4.2 0 0 1-6-6l7.4-7.4a2.9 2.9 0 0 1 4.1 4.1L10.7 16a1.6 1.6 0 0 1-2.3-2.3l6.6-6.6"/></svg><span>ملف</span></button>' +
+      '<input type="file" accept="image/*" capture="environment" hidden data-photo-input="chat">' +
+      '<input type="file" hidden data-file-input="chat">' +
+      '<span class="to-chip" data-file-chip="chat" hidden></span>' +
+      '</div>' +
+      '<div class="chat-row"><button type="button" class="chat-send" data-chat-send>ابعت</button>' +
+      '<span class="chat-state" data-chat-state></span></div>' +
+      '<div class="to-signin" data-chat-signin hidden></div>';
+    chatMsgs = chatStore();
+    chatPaint();
+    chatLoad();
+    try {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          chatOnScreen = !!(entries[0] && entries[0].isIntersecting);
+          if (chatOnScreen) chatMarkSeen();
+        }, { threshold: 0.25 }).observe(host);
+      }
+    } catch (e) {}
+  }
+
+
+  /* ---------------- invoice sheet room: read rows, edit a cell, add a row ---------------- */
+  var SH = { tabs: [], tab: 'Sheet1', from: 1, count: 60, total: 0, cols: 0, rows: [], loading: false };
+  function shNode(sel) { return document.querySelector(sel); }
+  function shState(msg, cls) {
+    var el = shNode('[data-sh-state]');
+    if (el) { el.textContent = msg || ''; el.className = 'sh-state ' + (cls || ''); }
+  }
+  function shEndpoint() { return (DATA && DATA.team_orders && DATA.team_orders.endpoint) || ''; }
+  function shKey() { return (DATA && DATA.team_orders && DATA.team_orders.read_key) || ''; }
+  function shPaintTabs() {
+    var host = shNode('[data-sh-tabs]');
+    if (!host) return;
+    host.innerHTML = (SH.tabs || []).map(function (t) {
+      return '<button type="button" class="sh-tab' + (t.name === SH.tab ? ' is-on' : '') + '" data-sh-tab="' + esc(t.name) + '">' + esc(t.name) + '</button>';
+    }).join('');
+  }
+  function shPaintTable() {
+    var host = shNode('[data-sh-table]');
+    if (!host) return;
+    if (!SH.rows.length) { host.innerHTML = '<p class="sh-empty">مفيش صفوف في التاب دي.</p>'; return; }
+    var head = SH.rows[0] || [];
+    var body = SH.rows.slice(1);
+    var html = '<table class="sh-table"><thead><tr><th class="sh-num">#</th>' +
+      head.map(function (h) { return '<th>' + esc(h || '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+    body.forEach(function (row, ri) {
+      var sheetRow = SH.from + 1 + ri;
+      html += '<tr><td class="sh-num">' + sheetRow + '</td>' +
+        head.map(function (_, ci) {
+          var v = row[ci] == null ? '' : String(row[ci]);
+          return '<td class="sh-cell" data-sh-row="' + sheetRow + '" data-sh-col="' + (ci + 1) + '" tabindex="0">' + esc(v) + '</td>';
+        }).join('') + '</tr>';
+    });
+    html += '</tbody></table>';
+    host.innerHTML = html;
+  }
+  function shLoad(done) {
+    var ep = shEndpoint();
+    if (!ep || SH.loading) return;
+    SH.loading = true;
+    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + SH.from + '&count=' + SH.count;
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+      SH.loading = false;
+      if (!res || !res.ok) { shState(res && res.error === 'noinv' ? 'النسخة مش جاهزة لسه.' : 'مقدرتش أقرا الشيت.', 'is-fail'); return; }
+      SH.total = res.total_rows || 0;
+      SH.cols = res.columns || 0;
+      SH.rows = res.rows || [];
+      shPaintTable();
+      shState('من ' + res.from + ' لـ ' + res.to + ' من ' + SH.total + ' صف', '');
+      if (done) done();
+    }).catch(function () { SH.loading = false; shState('مقدرتش أقرا الشيت.', 'is-fail'); });
+  }
+  function shLoadMore() {
+    SH.from = SH.from + Math.max(1, SH.rows.length - 1);
+    var keep = SH.rows.slice();
+    var ep = shEndpoint();
+    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + SH.from + '&count=' + SH.count;
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res || !res.ok) return;
+      var add = (res.rows || []).slice(1);
+      SH.rows = keep.concat(add);
+      SH.total = res.total_rows || SH.total;
+      shPaintTable();
+      shState('من 1 لـ ' + res.to + ' من ' + SH.total + ' صف', '');
+    }).catch(function () {});
+  }
+  function shWriteCell(row, col, value, cell) {
+    var ep = shEndpoint();
+    var tok = idToken();
+    var go = function (t) {
+      if (!t) { shState('محتاج تسجيل الدخول بجوجل عشان التعديل يتحفظ.', 'is-fail'); return; }
+      shState('بنحفظ…', 'is-sending');
+      fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ id_token: t, type: 'cell', tab: SH.tab, row: row, col: col, value: value })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok) { if (cell) cell.textContent = value; shState('اتحفظ في الشيت.', 'is-sent'); return; }
+        if (res && res.error === 'auth') { idTokenClear(); shState('الجلسة انتهت. جرّب تاني.', 'is-fail'); return; }
+        shState('مقدرتش أحفظ التعديل.', 'is-fail');
+      }).catch(function () { shState('مقدرتش أحفظ التعديل.', 'is-fail'); });
+    };
+    var tok0 = idToken();
+    if (tok0) { go(tok0); return; }
+    signIn(shNode('[data-sh-signin]')).then(function (t) {
+      var box = shNode('[data-sh-signin]');
+      if (box) { box.hidden = true; box.innerHTML = ''; }
+      go(t);
+    });
+  }
+  function shBeginEdit(cell) {
+    if (!cell || cell.querySelector('input')) return;
+    var row = parseInt(cell.getAttribute('data-sh-row'), 10);
+    var col = parseInt(cell.getAttribute('data-sh-col'), 10);
+    var old = cell.textContent;
+    cell.innerHTML = '<input class="sh-edit" type="text" value="' + esc(old) + '">';
+    var inp = cell.querySelector('input');
+    if (!inp) return;
+    inp.focus();
+    inp.select();
+    var done = false;
+    var commit = function () {
+      if (done) return;
+      done = true;
+      var v = String(inp.value || '');
+      if (v === old) { cell.textContent = old; return; }
+      cell.textContent = v;
+      shWriteCell(row, col, v, cell);
+    };
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commit(); }
+      if (e.key === 'Escape') { done = true; cell.textContent = old; }
+    });
+    inp.addEventListener('blur', commit);
+  }
+  function shAddRow() {
+    var head = SH.rows[0] || [];
+    var host = shNode('[data-sh-add]');
+    if (!host) return;
+    if (!host.hidden) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = '<div class="sh-add">' +
+      head.map(function (h, i) { return '<label class="sh-add-f"><span>' + esc(h || ('عمود ' + (i + 1))) + '</span><input type="text" data-sh-new="' + i + '"></label>'; }).join('') +
+      '<div class="sh-add-row"><button type="button" class="sh-save" data-sh-save>احفظ الصف</button>' +
+      '<button type="button" class="sh-cancel" data-sh-cancel>إلغاء</button></div></div>';
+  }
+  function shSaveRow() {
+    var ep = shEndpoint();
+    var inputs = [].slice.call(document.querySelectorAll('[data-sh-new]'));
+    var vals = inputs.map(function (i) { return String(i.value || '').trim(); });
+    if (!vals.join('')) { shState('اكتب حاجة في الصف الأول.', 'is-fail'); return; }
+    var go = function (t) {
+      if (!t) { shState('محتاج تسجيل الدخول بجوجل عشان الصف يتحفظ.', 'is-fail'); return; }
+      shState('بنحفظ الصف…', 'is-sending');
+      fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ id_token: t, type: 'row', tab: SH.tab, values: vals })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok) {
+          shState('الصف اتحفظ في الشيت.', 'is-sent');
+          var add = shNode('[data-sh-add]');
+          if (add) { add.hidden = true; add.innerHTML = ''; }
+          SH.from = 1; shLoad();
+          return;
+        }
+        if (res && res.error === 'auth') { idTokenClear(); shState('الجلسة انتهت. جرّب تاني.', 'is-fail'); return; }
+        shState('مقدرتش أحفظ الصف.', 'is-fail');
+      }).catch(function () { shState('مقدرتش أحفظ الصف.', 'is-fail'); });
+    };
+    var tok = idToken();
+    if (tok) { go(tok); return; }
+    signIn(shNode('[data-sh-signin]')).then(function (t) {
+      var box = shNode('[data-sh-signin]');
+      if (box) { box.hidden = true; box.innerHTML = ''; }
+      go(t);
+    });
+  }
+  function renderSheetRoom() {
+    var host = document.getElementById('sheet-room');
+    if (!host) return;
+    host.hidden = false;
+    host.innerHTML = '<div class="sh-head"><strong>غرفة الفواتير</strong><span class="sh-state" data-sh-state></span></div>' +
+      '<div class="sh-tabs" data-sh-tabs></div>' +
+      '<div class="sh-wrap" data-sh-table></div>' +
+      '<div class="sh-actions"><button type="button" class="sh-more" data-sh-more>زوّد صفوف</button>' +
+      '<button type="button" class="sh-addbtn" data-sh-addbtn>أضف صف</button></div>' +
+      '<div data-sh-add hidden></div>' +
+      '<div class="to-signin" data-sh-signin hidden></div>' +
+      '<p class="sh-note">التعديل بيمشي على نسخة الشيت المحفوظة على درايف. دوس على أي خانة وعدّلها، والتغيير بيتحفظ لوحده.</p>';
+    var ep = shEndpoint();
+    if (!ep) return;
+    fetch(ep + '?api=invtabs&token=' + encodeURIComponent(shKey()), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+      if (res && res.ok && res.tabs) {
+        SH.tabs = res.tabs;
+        var has = SH.tabs.some(function (t) { return t.name === SH.tab; });
+        if (!has) SH.tab = (SH.tabs[0] || {}).name || 'Sheet1';
+        shPaintTabs();
+        shLoad();
+        return;
+      }
+      shState('مقدرتش أجيب التابات.', 'is-fail');
+    }).catch(function () { shState('مقدرتش أجيب التابات.', 'is-fail'); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var tabBtn = t.closest('[data-sh-tab]');
+    if (tabBtn) {
+      var name = tabBtn.getAttribute('data-sh-tab');
+      if (name && name !== SH.tab) {
+        SH.tab = name; SH.from = 1; SH.rows = [];
+        shPaintTabs();
+        shState('بنقرا…', '');
+        shLoad();
+      }
+      return;
+    }
+    var cell = t.closest('[data-sh-row]');
+    if (cell) { shBeginEdit(cell); return; }
+    if (t.closest('[data-sh-more]')) { shLoadMore(); return; }
+    if (t.closest('[data-sh-addbtn]')) { shAddRow(); return; }
+    if (t.closest('[data-sh-save]')) { shSaveRow(); return; }
+    if (t.closest('[data-sh-cancel]')) { var a = shNode('[data-sh-add]'); if (a) { a.hidden = true; a.innerHTML = ''; } return; }
+  });
 
   function start() {
     fetch('./content.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
@@ -1023,6 +1369,8 @@
     fillDate();
     wireMedia();
     document.addEventListener('click', function (ev) {
+      var cs = ev.target && ev.target.closest ? ev.target.closest('[data-chat-send]') : null;
+      if (cs) { chatSend(); return; }
       var b = ev.target && ev.target.closest ? ev.target.closest('[data-send-order]') : null;
       if (!b) return;
       var room = b.getAttribute('data-send-order');
@@ -1045,7 +1393,7 @@ try {
         location.reload();
       } catch (e) {}
     });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) askUpdate(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { askUpdate(); chatLoad(); } });
     window.addEventListener('focus', askUpdate);
     window.addEventListener('online', askUpdate);
     setInterval(askUpdate, 30 * 60 * 1000);
