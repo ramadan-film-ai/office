@@ -1235,7 +1235,7 @@
     var letters = '<tr class="sh-letters"><th class="sh-corner"></th>';
     for (var c = 1; c <= ncols; c++) letters += '<th>' + colLetter(c) + '</th>';
     letters += '</tr>';
-    var headRow = '<tr class="sh-head"><th class="sh-num">#</th>';
+    var headRow = '<tr class="sh-cols"><th class="sh-num">#</th>';
     for (var h = 0; h < ncols; h++) headRow += '<th>' + esc(head[h] || '') + '</th>';
     headRow += '</tr>';
     var rowsHtml = '';
