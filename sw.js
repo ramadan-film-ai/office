@@ -1,4 +1,4 @@
-const CACHE = 'office-v58';
+const CACHE = 'office-v61';
 const ASSETS = [
   './',
   './index.html',
