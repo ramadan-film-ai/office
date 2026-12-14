@@ -989,6 +989,7 @@
     renderGuide(data);
     try { renderChat(); } catch (e1) { window.__rcErr = String((e1 && e1.stack) || e1); }
     try { renderSheetRoom(); } catch (e2) { window.__rsErr = String((e2 && e2.stack) || e2); }
+    try { renderArchive(); } catch (e3) { window.__arErr = String((e3 && e3.stack) || e3); }
     var plate = document.getElementById('ceo-plate');
     if (plate && data.ceo) {
       plate.innerHTML = (data.ceo.name ? '<b class="ceo-name">' + esc(data.ceo.name) + '</b>' : '') +
@@ -1348,6 +1349,72 @@
     if (t.closest('[data-sh-addbtn]')) { shAddRow(); return; }
     if (t.closest('[data-sh-save]')) { shSaveRow(); return; }
     if (t.closest('[data-sh-cancel]')) { var a = shNode('[data-sh-add]'); if (a) { a.hidden = true; a.innerHTML = ''; } return; }
+  });
+
+
+  /* ---------------- archive room: everything the work produced ---------------- */
+  var AR = { items: [], total: 0, loading: false };
+  function arNode(sel) { return document.querySelector(sel); }
+  function arState(msg, cls) { var el = arNode('[data-ar-state]'); if (el) { el.textContent = msg || ''; el.className = 'ar-state ' + (cls || ''); } }
+  function arIcon(kind) {
+    if (kind === 'photo') return '🖼️';
+    if (kind === 'video') return '🎬';
+    if (kind === 'sheet') return '📊';
+    if (kind === 'pdf') return '📄';
+    if (kind === 'folder') return '📁';
+    return '📎';
+  }
+  function arItem(it) {
+    var thumb = '';
+    if (it.drive_id && (it.kind === 'photo' || it.kind === 'video')) {
+      thumb = '<img class="ar-thumb" loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.drive_id) + '&sz=w200">';
+    } else {
+      thumb = '<span class="ar-ico" aria-hidden="true">' + arIcon(it.kind) + '</span>';
+    }
+    return '<a class="ar-item" href="' + esc(it.url || '#') + '" target="_blank" rel="noopener">' + thumb +
+      '<span class="ar-body"><span class="ar-name">' + esc(it.name || '') + '</span>' +
+      '<span class="ar-meta">' + esc(it.grp || '') + ' · ' + esc(it.kind) + '</span></span></a>';
+  }
+  function arPaint() {
+    var host = arNode('[data-ar-list]');
+    if (!host) return;
+    if (!AR.items.length) { host.innerHTML = '<p class="ar-empty">الأرشيف لسه فاضي. أول ما يتملي هتلاقي كل حاجة هنا.</p>'; return; }
+    var groups = [], map = {};
+    AR.items.forEach(function (it) {
+      var g = it.grp || 'غير مصنّف';
+      if (!map[g]) { map[g] = []; groups.push(g); }
+      map[g].push(it);
+    });
+    host.innerHTML = groups.map(function (g) {
+      return '<div class="ar-group"><p class="ar-ghead">' + esc(g) + ' <span>(' + map[g].length + ')</span></p>' +
+        map[g].map(arItem).join('') + '</div>';
+    }).join('');
+  }
+  function arLoad(refresh) {
+    var ep = shEndpoint();
+    if (!ep || AR.loading) return;
+    AR.loading = true;
+    fetch(ep + '?api=archive&token=' + encodeURIComponent(shKey()) + (refresh ? '&refresh=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+      AR.loading = false;
+      if (!res || !res.ok) { arState('مقدرتش أقرا الأرشيف.', 'is-fail'); return; }
+      AR.items = res.items || [];
+      AR.total = res.total || 0;
+      arPaint();
+      arState(AR.total + ' حاجة في الأرشيف', '');
+    }).catch(function () { AR.loading = false; arState('مقدرتش أقرا الأرشيف.', 'is-fail'); });
+  }
+  function renderArchive() {
+    var host = document.getElementById('archive-room');
+    if (!host) return;
+    host.hidden = false;
+    host.innerHTML = '<div class="ar-head"><strong>أرشيف الشغل</strong><span class="ar-state" data-ar-state></span></div>' +
+      '<p class="ar-sub">كل اللي الشغل طلّعه: صور، فيديو، شيتات وملفات. دوس على أي حاجة تفتحها في درايف.</p>' +
+      '<div class="ar-list" data-ar-list></div>' +
+      '<div class="ar-actions"><button type="button" class="ar-more" data-ar-more>حدّث الأرشيف</button></div>';
+    arLoad();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-ar-more]')) { AR.items = []; arState('بنحدّث…', ''); arLoad(true); }
   });
 
   function start() {
