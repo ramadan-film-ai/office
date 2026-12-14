@@ -911,6 +911,35 @@
     if (fi && t.files && t.files[0]) readAttachment(fi, t.files[0], false);
   });
 
+
+  /* network helpers: never hide the real failure */
+  function readJson_(r) {
+    return r.text().then(function (t) {
+      try { return JSON.parse(t); }
+      catch (e) { return { ok: false, error: 'http', status: r.status, snippet: String(t || '').replace(/\s+/g, ' ').slice(0, 90) }; }
+    });
+  }
+  function postJson_(url, body, ms) {
+    var ctl = null, timer = null;
+    var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) };
+    try {
+      ctl = new AbortController();
+      opts.signal = ctl.signal;
+      timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 60000);
+    } catch (e) {}
+    return fetch(url, opts).then(function (r) { if (timer) clearTimeout(timer); return readJson_(r); }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+  function failText_(res, err) {
+    if (err && err.name === 'AbortError') return 'الطلب خد وقت طويل وما رجعش. جرّب تاني.';
+    if (!res) return 'مفيش نت. جرّب تاني.';
+    if (res.error === 'http') return 'رد غير متوقع من السيرفر (كود ' + res.status + ').';
+    if (res.error === 'file') return 'الملف أكبر من ٨ ميجا. صغّره وجرّب تاني.';
+    if (res.error === 'rate') return 'بعثت أوامر كتير في وقت قصير. استنى شوية.';
+    if (res.error === 'noinv') return 'نسخة الشيت مش جاهزة.';
+    if (res.error === 'auth') return 'الجلسة انتهت. دوس ابعت تاني وسجّل دخولك.';
+    return 'مقدرتش أبعت (' + String(res.error || 'unknown') + '). جرّب تاني.';
+  }
+
   var pendingOrder = null;
   function sendOrder(room, text, btn) {
     var cfg = DATA && DATA.team_orders;
@@ -944,11 +973,7 @@
     var el = orderStateEl(room);
     if (el) { el.textContent = 'بنبعت…'; el.className = 'to-state is-sending'; }
     if (btn) btn.disabled = true;
-    fetch(cfg.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ id_token: tok, room: orderKeyRoom(room), text: clean, file: (attachments[room] ? { name: attachments[room].name, mime: attachments[room].mime, b64: attachments[room].b64 } : null) })
-    }).then(function (r) { return r.json(); }).then(function (res) {
+    postJson_(cfg.endpoint, { id_token: tok, room: orderKeyRoom(room), text: clean, file: (attachments[room] ? { name: attachments[room].name, mime: attachments[room].mime, b64: attachments[room].b64 } : null) }, 90000).then(function (res) {
       if (btn) btn.disabled = false;
       var all = ordersLoad();
       var mine = all.filter(function (r) { return r.at === rec.at && r.room === room; })[0];
@@ -969,8 +994,10 @@
         return;
       }
       showOrder(room, { state: 'pending' });
-    }).catch(function () {
+      attachState(room, failText_(res), 'is-fail');
+    }).catch(function (err) {
       if (btn) btn.disabled = false;
+      attachState(room, failText_(null, err), 'is-fail');
       var all = ordersLoad();
       var mine = all.filter(function (r) { return r.at === rec.at && r.room === room; })[0];
       if (mine) mine.state = 'pending';
@@ -1089,11 +1116,7 @@
     chatState('بنبعت…', 'is-sending');
     var go = function (t) {
       if (!t) { chatState('محتاج تسجيل الدخول بجوجل عشان الرسالة تتبعت.', 'is-fail'); return; }
-      fetch(cfg.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ id_token: t, type: 'chat', text: text, file: att ? { name: att.name, mime: att.mime, b64: att.b64 } : null })
-      }).then(function (r) { return r.json(); }).then(function (res) {
+      postJson_(cfg.endpoint, { id_token: t, type: 'chat', text: text, file: att ? { name: att.name, mime: att.mime, b64: att.b64 } : null }, 90000).then(function (res) {
         if (res && res.ok) {
           if (ta) ta.value = '';
           clearAttachment('chat');
@@ -1102,8 +1125,8 @@
           return;
         }
         if (res && res.error === 'auth') { idTokenClear(); chatState('الجلسة انتهت. دوس ابعت تاني.', 'is-fail'); return; }
-        chatState(res && res.error === 'file' ? 'الملف أكبر من ٨ ميجا. صغّره وجرّب تاني.' : 'مقدرتش أبعت. جرّب تاني.', 'is-fail');
-      }).catch(function () { chatState('مقدرتش أبعت. جرّب تاني.', 'is-fail'); });
+        chatState(failText_(res), 'is-fail');
+      }).catch(function (err) { chatState(failText_(null, err), 'is-fail'); });
     };
     var tok = idToken();
     if (tok) { go(tok); return; }
@@ -1217,15 +1240,11 @@
     var go = function (t) {
       if (!t) { shState('محتاج تسجيل الدخول بجوجل عشان التعديل يتحفظ.', 'is-fail'); return; }
       shState('بنحفظ…', 'is-sending');
-      fetch(ep, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ id_token: t, type: 'cell', tab: SH.tab, row: row, col: col, value: value })
-      }).then(function (r) { return r.json(); }).then(function (res) {
+      postJson_(ep, { id_token: t, type: 'cell', tab: SH.tab, row: row, col: col, value: value }, 45000).then(function (res) {
         if (res && res.ok) { if (cell) cell.textContent = value; shState('اتحفظ في الشيت.', 'is-sent'); return; }
         if (res && res.error === 'auth') { idTokenClear(); shState('الجلسة انتهت. جرّب تاني.', 'is-fail'); return; }
-        shState('مقدرتش أحفظ التعديل.', 'is-fail');
-      }).catch(function () { shState('مقدرتش أحفظ التعديل.', 'is-fail'); });
+        shState(failText_(res), 'is-fail');
+      }).catch(function (err) { shState(failText_(null, err), 'is-fail'); });
     };
     var tok0 = idToken();
     if (tok0) { go(tok0); return; }
@@ -1279,11 +1298,7 @@
     var go = function (t) {
       if (!t) { shState('محتاج تسجيل الدخول بجوجل عشان الصف يتحفظ.', 'is-fail'); return; }
       shState('بنحفظ الصف…', 'is-sending');
-      fetch(ep, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ id_token: t, type: 'row', tab: SH.tab, values: vals })
-      }).then(function (r) { return r.json(); }).then(function (res) {
+      postJson_(ep, { id_token: t, type: 'row', tab: SH.tab, values: vals }, 45000).then(function (res) {
         if (res && res.ok) {
           shState('الصف اتحفظ في الشيت.', 'is-sent');
           var add = shNode('[data-sh-add]');
@@ -1292,8 +1307,8 @@
           return;
         }
         if (res && res.error === 'auth') { idTokenClear(); shState('الجلسة انتهت. جرّب تاني.', 'is-fail'); return; }
-        shState('مقدرتش أحفظ الصف.', 'is-fail');
-      }).catch(function () { shState('مقدرتش أحفظ الصف.', 'is-fail'); });
+        shState(failText_(res), 'is-fail');
+      }).catch(function (err) { shState(failText_(null, err), 'is-fail'); });
     };
     var tok = idToken();
     if (tok) { go(tok); return; }
