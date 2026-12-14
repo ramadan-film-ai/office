@@ -1017,6 +1017,7 @@
     try { renderChat(); } catch (e1) { window.__rcErr = String((e1 && e1.stack) || e1); }
     try { renderSheetRoom(); } catch (e2) { window.__rsErr = String((e2 && e2.stack) || e2); }
     try { renderArchive(); } catch (e3) { window.__arErr = String((e3 && e3.stack) || e3); }
+    try { mountFeatureRooms(); } catch (e4) { window.__mountErr = String((e4 && e4.stack) || e4); }
     var plate = document.getElementById('ceo-plate');
     if (plate && data.ceo) {
       plate.innerHTML = (data.ceo.name ? '<b class="ceo-name">' + esc(data.ceo.name) + '</b>' : '') +
@@ -1136,6 +1137,34 @@
       go(t);
     });
   }
+
+  /* the three feature rooms live in the same list and numbering as the project rooms */
+  var FEATURE_ROOMS = [
+    { id: 'sheet-room', no: '٦', name: 'شيت الفواتير', sub: 'قراءة وتعديل على نفس ملف درايف' },
+    { id: 'chat-room', no: '٧', name: 'غرفة الشات', sub: 'بيني وبينك' },
+    { id: 'archive-room', no: '٨', name: 'أرشيف الشغل', sub: 'كل الملفات والشيتات' }
+  ];
+  function mountFeatureRooms() {
+    var list = document.getElementById('rooms-list');
+    if (!list) return;
+    FEATURE_ROOMS.forEach(function (cfg) {
+      var sec = document.getElementById(cfg.id);
+      if (!sec || sec.getAttribute('data-mounted') === '1') return;
+      var wrap = document.createElement('details');
+      wrap.className = 'room feature-room';
+      wrap.id = 'wrap-' + cfg.id;
+      wrap.innerHTML = '<summary><span class="room-label"><span class="room-number">غرفة ' + cfg.no + '</span><strong>' + esc(cfg.name) + '</strong></span>' +
+        '<span class="status">' + esc(cfg.sub) + '</span><span class="chevron" aria-hidden="true"></span></summary>';
+      list.appendChild(wrap);
+      wrap.appendChild(sec);
+      sec.setAttribute('data-mounted', '1');
+      sec.hidden = false;
+      wrap.addEventListener('toggle', function () {
+        if (wrap.open) { try { sec.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      });
+    });
+  }
+
   function renderChat() {
     var host = document.getElementById('chat-room');
     if (!host) return;
@@ -1185,24 +1214,46 @@
       return '<button type="button" class="sh-tab' + (t.name === SH.tab ? ' is-on' : '') + '" data-sh-tab="' + esc(t.name) + '">' + esc(t.name) + '</button>';
     }).join('');
   }
+  function colLetter(n) {
+    var s = '';
+    var x = n;
+    while (x > 0) { var m = (x - 1) % 26; s = String.fromCharCode(65 + m) + s; x = Math.floor((x - 1) / 26); }
+    return s;
+  }
   function shPaintTable() {
     var host = shNode('[data-sh-table]');
     if (!host) return;
     if (!SH.rows.length) { host.innerHTML = '<p class="sh-empty">مفيش صفوف في التاب دي.</p>'; return; }
     var head = SH.rows[0] || [];
     var body = SH.rows.slice(1);
-    var html = '<table class="sh-table"><thead><tr><th class="sh-num">#</th>' +
-      head.map(function (h) { return '<th>' + esc(h || '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var ncols = Math.max(head.length, SH.cols || 0, 1);
+    var letters = '<tr class="sh-letters"><th class="sh-corner"></th>';
+    for (var c = 1; c <= ncols; c++) letters += '<th>' + colLetter(c) + '</th>';
+    letters += '</tr>';
+    var headRow = '<tr class="sh-head"><th class="sh-num">#</th>';
+    for (var h = 0; h < ncols; h++) headRow += '<th>' + esc(head[h] || '') + '</th>';
+    headRow += '</tr>';
+    var rowsHtml = '';
     body.forEach(function (row, ri) {
       var sheetRow = SH.from + 1 + ri;
-      html += '<tr><td class="sh-num">' + sheetRow + '</td>' +
-        head.map(function (_, ci) {
-          var v = row[ci] == null ? '' : String(row[ci]);
-          return '<td class="sh-cell" data-sh-row="' + sheetRow + '" data-sh-col="' + (ci + 1) + '" tabindex="0">' + esc(v) + '</td>';
-        }).join('') + '</tr>';
+      rowsHtml += '<tr><td class="sh-num">' + sheetRow + '</td>';
+      for (var ci = 1; ci <= ncols; ci++) {
+        var v = row[ci - 1] == null ? '' : String(row[ci - 1]);
+        rowsHtml += '<td class="sh-cell" data-sh-row="' + sheetRow + '" data-sh-col="' + ci + '" data-sh-ref="' + colLetter(ci) + sheetRow + '" tabindex="0">' + esc(v) + '</td>';
+      }
+      rowsHtml += '</tr>';
     });
-    html += '</tbody></table>';
-    host.innerHTML = html;
+    host.innerHTML = '<table class="sh-grid"><thead>' + letters + headRow + '</thead><tbody>' + rowsHtml + '</tbody></table>';
+  }
+  function shSelect(cell) {
+    if (!cell) return;
+    var prev = document.querySelector('.sh-cell.is-sel');
+    if (prev) prev.classList.remove('is-sel');
+    cell.classList.add('is-sel');
+    var bar = shNode('[data-sh-ref]');
+    if (bar) bar.textContent = cell.getAttribute('data-sh-ref') || '';
+    var val = shNode('[data-sh-val]');
+    if (val) val.textContent = cell.textContent;
   }
   function shLoad(done) {
     var ep = shEndpoint();
@@ -1322,8 +1373,9 @@
     var host = document.getElementById('sheet-room');
     if (!host) return;
     host.hidden = false;
-    host.innerHTML = '<div class="sh-head"><strong>غرفة الفواتير</strong><span class="sh-state" data-sh-state></span></div>' +
+    host.innerHTML = '<div class="sh-head"><strong>شيت الفواتير</strong><span class="sh-state" data-sh-state></span></div>' +
       '<div class="sh-tabs" data-sh-tabs></div>' +
+      '<div class="sh-bar"><span class="sh-ref" data-sh-ref>—</span><span class="sh-val" data-sh-val>دوس على أي خانة تختارها، ودوس تاني تعدّلها</span></div>' +
       '<div class="sh-wrap" data-sh-table></div>' +
       '<div class="sh-actions"><button type="button" class="sh-more" data-sh-more>زوّد صفوف</button>' +
       '<button type="button" class="sh-addbtn" data-sh-addbtn>أضف صف</button></div>' +
@@ -1359,7 +1411,11 @@
       return;
     }
     var cell = t.closest('[data-sh-row]');
-    if (cell) { shBeginEdit(cell); return; }
+    if (cell) {
+      if (cell.classList.contains('is-sel')) { shBeginEdit(cell); }
+      else { shSelect(cell); }
+      return;
+    }
     if (t.closest('[data-sh-more]')) { shLoadMore(); return; }
     if (t.closest('[data-sh-addbtn]')) { shAddRow(); return; }
     if (t.closest('[data-sh-save]')) { shSaveRow(); return; }
