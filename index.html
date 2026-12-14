@@ -50,7 +50,7 @@
   .rooms{display:grid;gap:.55rem;margin:0 0 1.2rem}
   .room{border:1px solid var(--hairline);border-radius:12px;background:var(--card);min-width:0}
   .room[open]{border-color:#8fb6ac}
-  .room summary{list-style:none;min-height:64px;display:grid;grid-template-columns:32px minmax(0,1fr) auto 7px;align-items:center;gap:.52rem;padding:.55rem .65rem;cursor:pointer;border-radius:11px;-webkit-tap-highlight-color:transparent}
+  .room summary{list-style:none;min-height:64px;display:grid;grid-template-columns:auto minmax(0,1fr) auto 7px;align-items:center;gap:.52rem;padding:.55rem .65rem;cursor:pointer;border-radius:11px;-webkit-tap-highlight-color:transparent}
   .room summary::-webkit-details-marker{display:none}
   .room summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .room summary:hover .room-label strong{text-decoration:underline}
@@ -240,7 +240,7 @@
     .fields{padding:.65rem .85rem}
   }
   @media (max-width:345px){
-    .room summary{padding-inline:.45rem;gap:.38rem;grid-template-columns:27px minmax(0,1fr) auto 6px}
+    .room summary{padding-inline:.45rem;gap:.38rem;grid-template-columns:auto minmax(0,1fr) auto 6px}
     .room-icon{width:27px;height:29px}
     .status{font-size:.64rem;padding-inline:.28rem}
     .scene-hint{font-size:.6rem}
