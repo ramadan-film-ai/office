@@ -987,8 +987,8 @@
     renderVacant(data);
     renderReports(data);
     renderGuide(data);
-    renderChat();
-    renderSheetRoom();
+    try { renderChat(); } catch (e1) { window.__rcErr = String((e1 && e1.stack) || e1); }
+    try { renderSheetRoom(); } catch (e2) { window.__rsErr = String((e2 && e2.stack) || e2); }
     var plate = document.getElementById('ceo-plate');
     if (plate && data.ceo) {
       plate.innerHTML = (data.ceo.name ? '<b class="ceo-name">' + esc(data.ceo.name) + '</b>' : '') +
