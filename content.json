@@ -404,7 +404,7 @@
     ]
   ],
   "team_orders": {
-    "endpoint": "https://script.google.com/macros/s/AKfycby6fTMsH1n0aBdklOs2bnhVFqxxQRCUx-J4S1gO_y78fdAVl70m0BCA-nGnlQo8ido/exec",
+    "endpoint": "https://script.google.com/macros/s/AKfycbx94Qjxbs-Tb9eKgVPB_47Cg0KGBUEUajUJIoETB4QjhNOJGnORNke41WRAJ4U_aZc/exec",
     "vapid": "BC3ArIPa9ttQEbuA-qUSSsve1c3PpHaa_m7u0buKQtYGcHbaKhBpdbxeEGHBGZikFKXYRTJeFIWXQ8zUrMh3cJw",
     "read_key": "ofc-read-6d197dd9edc6694c99af",
     "client_id": "159760254081-p9q07ji23avccs2llcgt60vkqripcjrd.apps.googleusercontent.com"
