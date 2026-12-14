@@ -1240,7 +1240,7 @@
     headRow += '</tr>';
     var rowsHtml = '';
     body.forEach(function (row, ri) {
-      var sheetRow = SH.from + 1 + ri;
+      var sheetRow = 2 + ri;
       rowsHtml += '<tr><td class="sh-num">' + sheetRow + '</td>';
       for (var ci = 1; ci <= ncols; ci++) {
         var v = row[ci - 1] == null ? '' : String(row[ci - 1]);
@@ -1277,18 +1277,21 @@
     }).catch(function () { SH.loading = false; shState('مقدرتش أقرا الشيت.', 'is-fail'); });
   }
   function shLoadMore() {
-    SH.from = SH.from + Math.max(1, SH.rows.length - 1);
+    if (SH.loading) return;
     var keep = SH.rows.slice();
+    SH.loading = true;
     var ep = shEndpoint();
-    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + SH.from + '&count=' + SH.count;
+    var nextFrom = SH.rows.length;
+    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + nextFrom + '&count=' + SH.count;
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+      SH.loading = false;
       if (!res || !res.ok) return;
       var add = (res.rows || []).slice(1);
       SH.rows = keep.concat(add);
       SH.total = res.total_rows || SH.total;
       shPaintTable();
-      shState('من 1 لـ ' + res.to + ' من ' + SH.total + ' صف', '');
-    }).catch(function () {});
+      shState('من 1 لـ ' + (SH.rows.length - 1) + ' من ' + SH.total + ' صف', '');
+    }).catch(function () { SH.loading = false; });
   }
   function shWriteCell(row, col, value, cell) {
     var ep = shEndpoint();
