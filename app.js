@@ -3,8 +3,8 @@
   'use strict';
 
   var HANDOFF = {
-    channel: 'تيليجرام',
-    chat: 'https://t.me/instinct_telegram_bot',
+    channel: 'سيجنال',
+    chat: '',
     shareTitle: 'أمر من مكتب المشاريع'
   };
   var LS_GATE = 'office-gate-v1';
@@ -47,8 +47,10 @@
       }).catch(function () {
         if (statusEl) statusEl.textContent = 'انسخ النص وابعته على ' + HANDOFF.channel + '.';
       });
-      var win = window.open(HANDOFF.chat, '_blank');
-      if (!win) window.location.href = HANDOFF.chat;
+      if (HANDOFF.chat) {
+        var win = window.open(HANDOFF.chat, '_blank');
+        if (!win) window.location.href = HANDOFF.chat;
+      }
     };
     if (navigator.share) {
       navigator.share({ title: HANDOFF.shareTitle, text: text }).then(function () {
@@ -415,13 +417,23 @@
   }
 
   function orderBox(room) {
+    var k = room.id + '-cmd';
     return '<div class="cmd" data-room-name="' + esc(room.name) + '" data-worker="' + esc(room.worker.who) + '">' +
-      '<label class="cmd-label" for="cmd-' + esc(room.id) + '">أمر لـ' + esc(room.worker.who) + '</label>' +
-      '<textarea id="cmd-' + esc(room.id) + '" class="cmd-input" rows="2" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>' +
-      '<div class="cmd-row"><button type="button" class="cmd-send" data-cmd-send>ابعت الأمر</button>' +
+      '<label class="cmd-label" for="to-' + esc(k) + '">أمر لـ' + esc(room.worker.who) + '</label>' +
+      '<textarea id="to-' + esc(k) + '" class="cmd-input" rows="2" maxlength="500" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>' +
+      '<div class="to-attach-row">' +
+      '<button type="button" class="to-attach" data-photo="' + esc(k) + '" aria-label="صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span>صورة</span></button>' +
+      '<button type="button" class="to-attach" data-file="' + esc(k) + '" aria-label="ملف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12.6 19a4.2 4.2 0 0 1-6-6l7.4-7.4a2.9 2.9 0 0 1 4.1 4.1L10.7 16a1.6 1.6 0 0 1-2.3-2.3l6.6-6.6"/></svg><span>ملف</span></button>' +
+      '<input type="file" accept="image/*" capture="environment" hidden data-photo-input="' + esc(k) + '">' +
+      '<input type="file" hidden data-file-input="' + esc(k) + '">' +
+      '<span class="to-chip" data-file-chip="' + esc(k) + '" hidden></span>' +
+      '</div>' +
+      '<div class="cmd-row"><button type="button" class="cmd-send" data-cmd-send="' + esc(k) + '">ابعت الأمر</button>' +
       '<button type="button" class="cmd-copy" data-cmd-copy>انسخ</button></div>' +
-      '<p class="cmd-status" role="status"></p>' +
-      '<p class="cmd-note">الأمر مش بيتنفّذ جوه التطبيق. بيتبعتلي على ' + HANDOFF.channel + ' ومعاه اسم الغرفة والعامل، وبعد ما أشتغل عليه يتحدّث تقرير العامل في الغرفة دي.</p></div>';
+      '<p class="cmd-status" data-order-state="' + esc(k) + '" role="status"></p>' +
+      '<div class="to-signin" data-signin="' + esc(k) + '" hidden></div>' +
+      '<div class="to-file-show" data-file-show="' + esc(k) + '"></div>' +
+      '<p class="cmd-note">الأمر بيتبعت من هنا على طول ومعاه الصورة أو الملف في مرة واحدة، وبيوصلني في التطبيق، وبعد ما أشتغل عليه بيتحدّث تقرير العامل في الغرفة دي.</p></div>';
   }
 
   /* ---------------- new project form ---------------- */
@@ -526,7 +538,9 @@
           .catch(function () { if (status) status.textContent = 'انسخ الأمر من الخانة.'; });
         return;
       }
-      handoff(text, status, 'لو بعتّه، التقرير هيتحدّث بعد ما أشتغل عليه.');
+      var key = send ? send.getAttribute('data-cmd-send') : '';
+      if (!key) { if (status) status.textContent = 'جرّب تاني.'; return; }
+      sendOrder(key, order, send);
     });
     var orderFromReport = document.querySelectorAll('.report');
     document.addEventListener('click', function (event) {
@@ -763,6 +777,7 @@
     var r = (DATA && DATA.rooms || []).filter(function (x) { return x.id === id; })[0];
     return r ? r.name : id;
   }
+  function orderKeyRoom(key) { return String(key).replace(/-cmd$/, ''); }
   function orderStateEl(room) { return document.querySelector('[data-order-state="' + room + '"]'); }
   function showOrder(room, rec) {
     var el = orderStateEl(room);
@@ -804,7 +819,7 @@
         if (o && o.status && o.status !== rec.status) {
           var prev = rec.status;
           rec.status = o.status; rec.at = o.at || rec.at; changed = true;
-          if (prev) notify('تحديث على أمر', roomLabel(rec.room) + ': ' + o.status, rec.room);
+          if (prev) notify('تحديث على أمر', roomLabel(orderKeyRoom(rec.room)) + ': ' + o.status, rec.room);
         }
       });
       if (changed) ordersSave(list);
@@ -932,7 +947,7 @@
     fetch(cfg.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ id_token: tok, room: room, text: clean, file: (attachments[room] ? { name: attachments[room].name, mime: attachments[room].mime, b64: attachments[room].b64 } : null) })
+      body: JSON.stringify({ id_token: tok, room: orderKeyRoom(room), text: clean, file: (attachments[room] ? { name: attachments[room].name, mime: attachments[room].mime, b64: attachments[room].b64 } : null) })
     }).then(function (r) { return r.json(); }).then(function (res) {
       if (btn) btn.disabled = false;
       var all = ordersLoad();
