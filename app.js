@@ -784,9 +784,9 @@
     if (!el) return;
     if (!rec) { el.textContent = ''; el.className = 'to-state'; return; }
     if (rec.state === 'pending') { el.textContent = 'لسه ما وصلش. جرّب تاني.'; el.className = 'to-state is-fail'; return; }
-    var label = rec.status === 'قيد التنفيذ' ? 'قيد التنفيذ' : (rec.status === 'خلص' ? 'خلص' : 'وصل');
+    var label = rec.status === 'تم' ? 'تم' : (rec.status === 'قيد التنفيذ' ? 'قيد التنفيذ' : (rec.status === 'خلص' ? 'خلص' : 'وصل'));
     el.textContent = label + (rec.at ? ' · ' + arTime(rec.at) : '');
-    el.className = 'to-state is-' + (label === 'وصل' ? 'sent' : label === 'خلص' ? 'done' : 'work');
+    el.className = 'to-state is-' + (label === 'وصل' ? 'sent' : (label === 'خلص' || label === 'تم') ? 'done' : 'work');
     var holder = document.querySelector('[data-file-show="' + room + '"]');
     if (holder) {
       holder.innerHTML = '';
@@ -1416,6 +1416,16 @@
       AR.total = res.total || 0;
       arPaint();
       arState(AR.total + ' حاجة في الأرشيف', '');
+      var sw = arNode('[data-ar-sweep]');
+      if (sw) {
+        if (res.sweep_at) {
+          var d = new Date(res.sweep_at);
+          var dd = d.getDate() + '/' + (d.getMonth() + 1);
+          sw.textContent = 'آخر تنقية للصور: ' + dd + ' · ' + arTime(d.toISOString()) + ' · اتشال ' + (res.sweep_count || 0) + ' ملف للترشيح';
+        } else {
+          sw.textContent = 'تنقية الصور لسه ما اشتغلتش. أول تنقية هتبان هنا.';
+        }
+      }
     }).catch(function () { AR.loading = false; arState('مقدرتش أقرا الأرشيف.', 'is-fail'); });
   }
   function renderArchive() {
@@ -1424,6 +1434,7 @@
     host.hidden = false;
     host.innerHTML = '<div class="ar-head"><strong>أرشيف الشغل</strong><span class="ar-state" data-ar-state></span></div>' +
       '<p class="ar-sub">كل اللي الشغل طلّعه: صور، فيديو، شيتات وملفات. دوس على أي حاجة تفتحها في درايف.</p>' +
+      '<p class="ar-sweep" data-ar-sweep></p>' +
       '<div class="ar-list" data-ar-list></div>' +
       '<div class="ar-actions"><button type="button" class="ar-more" data-ar-more>حدّث الأرشيف</button></div>';
     arLoad();
