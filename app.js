@@ -1268,11 +1268,11 @@
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       SH.loading = false;
       if (!res || !res.ok) { shState(res && res.error === 'noinv' ? 'النسخة مش جاهزة لسه.' : 'مقدرتش أقرا الشيت.', 'is-fail'); return; }
-      SH.total = res.total_rows || 0;
+      SH.total = res.real_rows || res.total_rows || 0;
       SH.cols = res.columns || 0;
       SH.rows = res.rows || [];
       shPaintTable();
-      shState('من ' + res.from + ' لـ ' + res.to + ' من ' + SH.total + ' صف', '');
+      shState('من ' + res.from + ' لـ ' + Math.min(res.to, SH.total) + ' من ' + SH.total + ' صف', '');
       if (done) done();
     }).catch(function () { SH.loading = false; shState('مقدرتش أقرا الشيت.', 'is-fail'); });
   }
@@ -1288,9 +1288,15 @@
       if (!res || !res.ok) return;
       var add = (res.rows || []).slice(1);
       SH.rows = keep.concat(add);
-      SH.total = res.total_rows || SH.total;
+      SH.total = res.real_rows || res.total_rows || SH.total;
       shPaintTable();
-      shState('من 1 لـ ' + (SH.rows.length - 1) + ' من ' + SH.total + ' صف', '');
+      shState('من 1 لـ ' + Math.min(SH.rows.length - 1, SH.total) + ' من ' + SH.total + ' صف', '');
+      var moreBtn = shNode('[data-sh-more]');
+      if (moreBtn) {
+        var atEnd = (SH.rows.length - 1) >= SH.total;
+        moreBtn.disabled = !!atEnd;
+        moreBtn.textContent = atEnd ? 'وصلت لآخر صف' : 'زوّد صفوف';
+      }
     }).catch(function () { SH.loading = false; });
   }
   function shWriteCell(row, col, value, cell) {
@@ -1543,17 +1549,28 @@
         map[g].map(arItem).join('') + '</div>';
     }).join('');
   }
-  function arLoad(refresh) {
+  function arLoad(refresh, more) {
     var ep = shEndpoint();
     if (!ep || AR.loading) return;
     AR.loading = true;
-    fetch(ep + '?api=archive&token=' + encodeURIComponent(shKey()) + (refresh ? '&refresh=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+    var abtn = arNode('[data-ar-more]');
+    if (abtn) { abtn.disabled = true; abtn.textContent = more ? 'بنجيب المزيد…' : 'بنحدّث الأرشيف…'; }
+    var aoff = more ? AR.items.length : 0;
+    if (!more) arState(refresh ? 'بنحدّث الأرشيف من درايف، ده بياخد دقيقة…' : 'بنجيب الأرشيف…', '');
+    fetch(ep + '?api=archive&token=' + encodeURIComponent(shKey()) + '&offset=' + aoff + '&limit=300' + (refresh ? '&refresh=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       AR.loading = false;
-      if (!res || !res.ok) { arState('مقدرتش أقرا الأرشيف.', 'is-fail'); return; }
-      AR.items = res.items || [];
+      if (!res || !res.ok) { arState('مقدرتش أقرا الأرشيف.', 'is-fail'); if (abtn) { abtn.disabled = false; abtn.textContent = 'حدّث الأرشيف'; } return; }
+      var got = res.items || [];
+      AR.items = more ? AR.items.concat(got) : got;
       AR.total = res.total || 0;
       arPaint();
-      arState(AR.total + ' حاجة في الأرشيف', '');
+      arState('بيتعرض ' + AR.items.length + ' من ' + AR.total + ' حاجة في الأرشيف', '');
+      if (abtn) {
+        var hasMore = AR.items.length < AR.total;
+        abtn.disabled = false;
+        abtn.textContent = hasMore ? 'اعرض المزيد (' + (AR.total - AR.items.length) + ' فاضل)' : 'حدّث الأرشيف';
+        abtn.setAttribute('data-ar-mode', hasMore ? 'more' : 'refresh');
+      }
       var sw = arNode('[data-ar-sweep]');
       if (sw) {
         if (res.sweep_at) {
@@ -1564,7 +1581,7 @@
           sw.textContent = 'تنقية الصور لسه ما اشتغلتش. أول تنقية هتبان هنا.';
         }
       }
-    }).catch(function () { AR.loading = false; arState('مقدرتش أقرا الأرشيف.', 'is-fail'); });
+    }).catch(function () { AR.loading = false; arState('مقدرتش أقرا الأرشيف.', 'is-fail'); var b2 = arNode('[data-ar-more]'); if (b2) { b2.disabled = false; b2.textContent = 'حدّث الأرشيف'; } });
   }
   function renderArchive() {
     var host = document.getElementById('archive-room');
@@ -1578,7 +1595,11 @@
     arLoad();
   }
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('[data-ar-more]')) { AR.items = []; arState('بنحدّث…', ''); arLoad(true); }
+    if (e.target && e.target.closest && e.target.closest('[data-ar-more]')) {
+      var arBtn = e.target.closest('[data-ar-more]');
+      if (arBtn && arBtn.getAttribute('data-ar-mode') === 'more') { arLoad(false, true); }
+      else { AR.items = []; arLoad(true, false); }
+    }
   });
 
   function start() {
