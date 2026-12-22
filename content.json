@@ -97,15 +97,15 @@
       "updated": "2026-12-13",
       "deliverables": [
         {
-          "title": "الفصول المعتمدة (١ إلى ٣)",
-          "note": "مجلد على Drive",
-          "href": "https://drive.google.com/drive/folders/1dEEM34nMDZ5R28FCrSzHMzAJOliSTyuc",
+          "title": "الفصل الثالث — المطاردة (cut)",
+          "note": "ملف على Drive",
+          "href": "https://drive.google.com/file/d/1drs3nmnN5V0o0halRoMOhV5y386t6rRy/view",
           "pending": false
         },
         {
           "title": "النسخة الحالية للفصل الرابع",
-          "note": "ملف على Drive · مستني اعتمادك",
-          "href": "https://drive.google.com/file/d/1ooBOT1zHthmN9gY7Wp-K28jCbW1SWpAX/view",
+          "note": "ملف على Drive (v2) · مستني اعتمادك",
+          "href": "https://drive.google.com/file/d/11OQKjodooFfR_0_0P4OprbqsdEkoQuGd/view",
           "pending": false
         }
       ],
@@ -349,7 +349,7 @@
       "id": "qc",
       "no": "٥",
       "name": "تصحيح الأخطاء",
-      "status": "٥ أخطاء مفتوحة",
+      "status": "٥ أخطاء عند لوكا — بيتصلح",
       "tone": "active",
       "icon": "check",
       "worker": {
@@ -364,7 +364,7 @@
         ],
         [
           "وصلنا لفين؟",
-          "٥ أخطاء مسجّلة، كلها لسه مفتوحة."
+          "٥ أخطاء مسجّلة — لوكا استلمتها وبتشتغل عليها (٢٢ ديسمبر)."
         ],
         [
           "الخطوة الجاية",
