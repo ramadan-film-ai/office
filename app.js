@@ -1144,9 +1144,9 @@
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-5.2A8 8 0 1 1 21 12z"></path></svg>';
   var ICON_ARCHIVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"></path></svg>';
   var FEATURE_ROOMS = [
-    { id: 'sheet-room', no: '٦', name: 'شيت الفواتير', sub: 'قراءة وتعديل', icon: ICON_SHEET },
+    /* غرفة شيت الفواتير مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ */
     { id: 'chat-room', no: '٧', name: 'غرفة الشات', sub: 'بيني وبينك', icon: ICON_CHAT },
-    { id: 'archive-room', no: '٨', name: 'أرشيف الشغل', sub: 'كل الملفات والشيتات', icon: ICON_ARCHIVE }
+    /* غرفة أرشيف الشغل مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ */
   ];
   function mountFeatureRooms() {
     var list = document.getElementById('rooms-list');
