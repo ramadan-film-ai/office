@@ -272,8 +272,8 @@
     var list = qcLoad();
     var items = list.map(function (e) {
       var parts = qcSplit(e.text);
-      var st = e.status || 'مفتوح';
-      var cls = st === 'اتصلح' ? 'is-done' : (st === 'بيتصلح' ? 'is-work' : 'is-open');
+      var st = e.status || 'مفتوح'; if (st === 'مفتوح' && e.at && String(e.at) <= '2026-12-22') st = 'بيتصلح — لوكا استلمته';
+      var cls = st === 'اتصلح' ? 'is-done' : (st.indexOf('بيتصلح') === 0 ? 'is-work' : 'is-open');
       return '<li class="err-item">' +
         (parts.project ? '<span class="err-proj">' + esc(parts.project) + '</span>' : '') +
         '<p class="err-text">' + esc(parts.body) + '</p>' +
@@ -1016,8 +1016,8 @@
     renderReports(data);
     renderGuide(data);
     try { renderChat(); } catch (e1) { window.__rcErr = String((e1 && e1.stack) || e1); }
-    try { renderSheetRoom(); } catch (e2) { window.__rsErr = String((e2 && e2.stack) || e2); }
-    try { renderArchive(); } catch (e3) { window.__arErr = String((e3 && e3.stack) || e3); }
+    /* غرفة الشيت مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ — البيانات نفسها لم تُمس */
+    /* غرفة الأرشيف مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ — الملفات نفسها لم تُمس */
     try { mountFeatureRooms(); } catch (e4) { window.__mountErr = String((e4 && e4.stack) || e4); }
     var plate = document.getElementById('ceo-plate');
     if (plate && data.ceo) {
