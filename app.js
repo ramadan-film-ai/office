@@ -292,7 +292,7 @@
   function refreshQcErrors() {
     var cfg = DATA && DATA.team_orders;
     if (!cfg || !cfg.endpoint) return;
-    var url = cfg.endpoint + '?api=status&token=' + encodeURIComponent(cfg.read_key || '') + '&room=qc&n=' + Date.now();
+    var url = cfg.endpoint + '?api=status&token=' + encodeURIComponent(cfg.read_key || '') + '&id_token=' + encodeURIComponent(idToken() || '') + '&room=qc&n=' + Date.now();
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       if (!res || !res.ok || !res.orders) return;
       var list = res.orders.filter(function (o) { return o.room === 'qc'; })
@@ -808,7 +808,7 @@
     if (!cfg || !cfg.endpoint || !list.length) return;
     var ids = list.filter(function (r) { return r.id; }).map(function (r) { return r.id; });
     if (!ids.length) return;
-    var url = cfg.endpoint + '?api=status&token=' + encodeURIComponent(cfg.read_key || '') + '&ids=' + encodeURIComponent(ids.join(','));
+    var url = cfg.endpoint + '?api=status&token=' + encodeURIComponent(cfg.read_key || '') + '&id_token=' + encodeURIComponent(idToken() || '') + '&ids=' + encodeURIComponent(ids.join(','));
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       if (!res || !res.ok || !res.orders) return;
       var byId = {};
@@ -1250,7 +1250,7 @@
     var ep = shEndpoint();
     if (!ep || SH.loading) return;
     SH.loading = true;
-    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + SH.from + '&count=' + SH.count;
+    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || '') + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + SH.from + '&count=' + SH.count;
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       SH.loading = false;
       if (!res || !res.ok) { shState(res && res.error === 'noinv' ? 'النسخة مش جاهزة لسه.' : 'مقدرتش أقرا الشيت.', 'is-fail'); return; }
@@ -1268,7 +1268,7 @@
     SH.loading = true;
     var ep = shEndpoint();
     var nextFrom = SH.rows.length;
-    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + nextFrom + '&count=' + SH.count;
+    var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || '') + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + nextFrom + '&count=' + SH.count;
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       SH.loading = false;
       if (!res || !res.ok) return;
@@ -1335,7 +1335,7 @@
     var ep = shEndpoint();
     if (!ep) return;
     shState('بنجهّز ملف الإكسل…', '');
-    fetch(ep + '?api=xlsx&token=' + encodeURIComponent(shKey()) + '&n=' + Date.now(), { cache: 'no-store' })
+    fetch(ep + '?api=xlsx&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || '') + '&n=' + Date.now(), { cache: 'no-store' })
       .then(readJson_)
       .then(function (res) {
         if (!res || !res.ok || !res.b64) { shState(failText_(res), 'is-fail'); return; }
@@ -1433,7 +1433,7 @@
     function step() {
       guard++;
       if (guard > 12) { finish(); return; }
-      var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&tab=' + encodeURIComponent(tab) + '&from=' + from + '&count=500';
+      var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || '') + '&tab=' + encodeURIComponent(tab) + '&from=' + from + '&count=500';
       fetch(url, { cache: 'no-store' }).then(readJson_).then(function (res) {
         if (!res || !res.ok || !res.rows) { finish(); return; }
         all = all.concat(res.rows);
@@ -1461,7 +1461,7 @@
       '<p class="sh-note">التعديل بيمشي على نسخة الشيت المحفوظة على درايف. دوس على أي خانة وعدّلها، والتغيير بيتحفظ لوحده.</p>';
     var ep = shEndpoint();
     if (!ep) return;
-    fetch(ep + '?api=invtabs&token=' + encodeURIComponent(shKey()), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+    fetch(ep + '?api=invtabs&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       if (res && res.ok && res.tabs) {
         SH.tabs = res.tabs;
         try { shLoadDups(); } catch (e) {}
@@ -1548,7 +1548,7 @@
     if (abtn) { abtn.disabled = true; abtn.textContent = more ? 'بنجيب المزيد…' : 'بنحدّث الأرشيف…'; }
     var aoff = more ? AR.items.length : 0;
     if (!more) arState(refresh ? 'بنحدّث الأرشيف من درايف، ده بياخد دقيقة…' : 'بنجيب الأرشيف…', '');
-    fetch(ep + '?api=archive&token=' + encodeURIComponent(shKey()) + '&offset=' + aoff + '&limit=300' + (refresh ? '&refresh=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+    fetch(ep + '?api=archive&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || '') + '&offset=' + aoff + '&limit=300' + (refresh ? '&refresh=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       AR.loading = false;
       if (!res || !res.ok) { arState('مقدرتش أقرا الأرشيف.', 'is-fail'); if (abtn) { abtn.disabled = false; abtn.textContent = 'حدّث الأرشيف'; } return; }
       var got = res.items || [];
