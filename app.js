@@ -1253,7 +1253,15 @@
     var url = ep + '?api=sheet&token=' + encodeURIComponent(shKey()) + '&id_token=' + encodeURIComponent(idToken() || '') + '&tab=' + encodeURIComponent(SH.tab) + '&from=' + SH.from + '&count=' + SH.count;
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
       SH.loading = false;
-      if (!res || !res.ok) { shState(res && res.error === 'noinv' ? 'النسخة مش جاهزة لسه.' : 'مقدرتش أقرا الشيت.', 'is-fail'); return; }
+      if (!res || !res.ok) {
+        if (res && res.error === 'token') {
+          shState('بيانات الفواتير محتاجة تسجيل دخول بحساب المكتب (الجيميل المسجّل). اضغط دخول بجوجل تحت.', 'is-fail');
+          var sb = shNode('[data-sh-signin]');
+          if (sb && !sb.innerHTML) { signIn(sb).then(function (t) { if (t) shLoad(); }); }
+          return;
+        }
+        shState(res && res.error === 'noinv' ? 'النسخة مش جاهزة لسه.' : 'مقدرتش أقرا الشيت.', 'is-fail'); return;
+      }
       SH.total = res.real_rows || res.total_rows || 0;
       SH.cols = res.columns || 0;
       SH.rows = res.rows || [];
