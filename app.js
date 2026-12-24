@@ -1091,52 +1091,38 @@
     if (chatMsgs.length) chatSeenSet(chatMsgs[chatMsgs.length - 1].message_id);
     chatBadge(0);
   }
+  /* the chat room is local to this device: nothing is read from or written to the server */
   function chatLoad(done) {
-    var cfg = DATA && DATA.team_orders;
-    if (!cfg || !cfg.endpoint) return;
-    var url = cfg.endpoint + '?api=chat&token=' + encodeURIComponent(cfg.read_key || '');
-    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
-      if (!res || !res.ok || !res.messages) return;
-      chatMsgs = res.messages.slice(-200);
+    chatMsgs = chatStore();
+    if (!chatMsgs.length) {
+      chatMsgs = [
+        { ts: '2026-12-14T05:01:00.000Z', sender: 'assistant', text: 'أهلاً يا رمضان، أنا هنا في الغرفة. اكتب أي حاجة وأنا أرد عليك.', message_id: 'seed-1', file_url: '', file_id: '', file_name: '' },
+        { ts: '2026-12-14T05:01:30.000Z', sender: 'assistant', text: 'الغرفة دي محفوظة على جهازك بس. اللي تكتبه هنا مبيتبعتش لأي سيرفر.', message_id: 'seed-2', file_url: '', file_id: '', file_name: '' }
+      ];
       chatSave(chatMsgs);
-      chatPaint();
-      if (chatOnScreen) chatMarkSeen(); else chatBadge(chatUnread());
-      if (done) done();
-    }).catch(function () {});
+    }
+    chatPaint();
+    if (chatOnScreen) chatMarkSeen(); else chatBadge(chatUnread());
+    if (done) done();
   }
   function chatState(msg, cls) {
     var el = chatNode('[data-chat-state]');
     if (el) { el.textContent = msg || ''; el.className = 'chat-state ' + (cls || ''); }
   }
   function chatSend() {
-    var cfg = DATA && DATA.team_orders;
-    if (!cfg || !cfg.endpoint) return;
     var ta = chatNode('[data-chat-input]');
     var text = ta ? String(ta.value || '').trim().slice(0, 2000) : '';
     var att = attachments['chat'];
     if (!text && !att) { chatState('اكتب رسالة الأول.', 'is-fail'); return; }
-    chatState('بنبعت…', 'is-sending');
-    var go = function (t) {
-      if (!t) { chatState('محتاج تسجيل الدخول بجوجل عشان الرسالة تتبعت.', 'is-fail'); return; }
-      postJson_(cfg.endpoint, { id_token: t, type: 'chat', text: text, file: att ? { name: att.name, mime: att.mime, b64: att.b64 } : null }, 90000).then(function (res) {
-        if (res && res.ok) {
-          if (ta) ta.value = '';
-          clearAttachment('chat');
-          chatState('اتبعتت.', 'is-sent');
-          chatLoad(function () { chatMarkSeen(); });
-          return;
-        }
-        if (res && res.error === 'auth') { idTokenClear(); chatState('الجلسة انتهت. دوس ابعت تاني.', 'is-fail'); return; }
-        chatState(failText_(res), 'is-fail');
-      }).catch(function (err) { chatState(failText_(null, err), 'is-fail'); });
-    };
-    var tok = idToken();
-    if (tok) { go(tok); return; }
-    var box = chatNode('[data-chat-signin]');
-    signIn(box).then(function (t) {
-      if (box) { box.hidden = true; box.innerHTML = ''; }
-      go(t);
-    });
+    if (att) { text = ('[ملف: ' + att.name + '] ' + text).slice(0, 2000); }
+    var msg = { ts: new Date().toISOString(), sender: 'user', text: text, message_id: 'local-' + Date.now(), file_url: '', file_id: '', file_name: att ? att.name : '' };
+    chatMsgs = (chatMsgs || []).concat([msg]).slice(-200);
+    chatSave(chatMsgs);
+    if (ta) ta.value = '';
+    clearAttachment('chat');
+    chatState('اتحفظت على جهازك.', 'is-sent');
+    chatPaint();
+    if (chatOnScreen) chatMarkSeen(); else chatBadge(chatUnread());
   }
 
   /* the three feature rooms live in the same list and numbering as the project rooms */
