@@ -96,12 +96,12 @@
         '<form class="gate-form" data-gate-setup><input class="gate-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="٤ أرقام" aria-label="الرقم السري" required>' +
         '<input class="gate-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="كرر الرقم" aria-label="تأكيد الرقم" required>' +
         '<p class="gate-error" role="alert"></p><button type="submit" class="gate-go">احفظ الرقم وادخل</button></form>' +
-        '<p class="gate-note">القفل ده بيمنع أي حد يلاقي الموبايل مفتوح إنه يدخل المكتب. مش تشفير ولا حماية للملفات، ومش بديل عن قفل شاشة الموبايل.</p></div>'
+        '<p class="gate-note">القفل ده بيمنع أي حد يلاقي الموبايل مفتوح يدخل المكتب. مش تشفير ولا حماية للملفات، ومش بديل عن قفل شاشة الموبايل.</p></div>'
       : '<div class="gate-card"><h2>المكتب مقفول</h2>' +
         '<p>ادخل الرقم اللي عملته.</p>' +
         '<form class="gate-form" data-gate-ask><input class="gate-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="٤ أرقام" aria-label="الرقم السري" required>' +
         '<p class="gate-error" role="alert"></p><button type="submit" class="gate-go">افتح المكتب</button></form>' +
-        '<p class="gate-note">القفل ده بيمنع أي حد يلاقي الموبايل مفتوح إنه يدخل المكتب. مش تشفير ولا حماية للملفات.</p></div>';
+        '<p class="gate-note">القفل ده بيمنع أي حد يلاقي الموبايل مفتوح يدخل المكتب. مش تشفير ولا حماية للملفات.</p></div>';
     document.body.appendChild(gate);
     document.body.classList.add('gated');
 
@@ -420,7 +420,7 @@
   function orderBox(room) {
     var k = room.id + '-cmd';
     return '<div class="cmd" data-room-name="' + esc(room.name) + '" data-worker="' + esc(room.worker.who) + '">' +
-      '<label class="cmd-label" for="to-' + esc(k) + '">أمر لـ' + esc(room.worker.who) + '</label>' +
+      '<label class="cmd-label" for="to-' + esc(k) + '">أمر ل' + esc(room.worker.who) + '</label>' +
       '<textarea id="to-' + esc(k) + '" class="cmd-input" rows="2" maxlength="500" placeholder="اكتب الأمر هنا، وأنا أوصّلهولك."></textarea>' +
       '<div class="to-attach-row">' +
       '<button type="button" class="to-attach" data-photo="' + esc(k) + '" aria-label="صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span>صورة</span></button>' +
@@ -1575,7 +1575,7 @@
         if (res.sweep_at) {
           var d = new Date(res.sweep_at);
           var dd = d.getDate() + '/' + (d.getMonth() + 1);
-          sw.textContent = 'آخر تنقية للصور: ' + dd + ' · ' + arTime(d.toISOString()) + ' · اتشال ' + (res.sweep_count || 0) + ' ملف للترشيح';
+          sw.textContent = 'آخر تنقية للصور: ' + dd + ' · ' + arTime(d.toISOString()) + ' · اتشال ' + (res.sweep_count || 0) + ' ملف في التنقية';
         } else {
           sw.textContent = 'تنقية الصور لسه ما اشتغلتش. أول تنقية هتبان هنا.';
         }
@@ -1607,7 +1607,7 @@
       render(data);
     }).catch(function () {
       var host = document.getElementById('waiting');
-      if (host) { host.hidden = false; host.innerHTML = '<p class="waiting-head">محتاج نت وصل</p><p class="brief-foot">محتوى المكتب مش متاح دلوقتي. افتح الصفحة وأنت متصل مرة، وبعدها هتشتغل أوفلاين.</p>'; }
+      if (host) { host.hidden = false; host.innerHTML = '<p class="waiting-head">محتاج اتصال بالنت</p><p class="brief-foot">محتوى المكتب مش متاح دلوقتي. افتح الصفحة وأنت متصل مرة، وبعدها هتشتغل أوفلاين.</p>'; }
     });
   }
 
