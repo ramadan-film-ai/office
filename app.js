@@ -24,6 +24,71 @@
   function rich(s) {
     return esc(s).replace(/&lt;bdi&gt;/g, '<bdi>').replace(/&lt;\/bdi&gt;/g, '</bdi>');
   }
+
+  /* ---------------- tiny markdown renderer (no network, no eval) ----------------
+     escape first, then render; links always open in a new tab with rel noopener.
+     supports headings, bold, italic, inline code, fenced code, bullet and numbered
+     lists, quotes, [text](url) and bare http(s) links, and line breaks. */
+  function mdInline(s) {
+    var codes = [];
+    s = s.replace(/`([^`\n]+)`/g, function (_, c) { codes.push(c); return '\u0001' + (codes.length - 1) + '\u0001'; });
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, t, u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>';
+    });
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, function (_, p, u) {
+      return p + '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+    });
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+    s = s.replace(/\u0001(\d+)\u0001/g, function (_, n) { return '<code class="md-code">' + codes[+n] + '</code>'; });
+    return s;
+  }
+  function md(src) {
+    var text = String(src == null ? '' : src)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/&lt;bdi&gt;/g, '<bdi>').replace(/&lt;\/bdi&gt;/g, '</bdi>');
+    var lines = text.split(/\r?\n/);
+    var out = [], i = 0;
+    function isSpecial(l) {
+      return /^\s*```/.test(l) || /^\s*#{1,3}\s+/.test(l) || /^\s*&gt;/.test(l) ||
+        /^\s*[-*+]\s+/.test(l) || /^\s*\d+[.)]\s+/.test(l);
+    }
+    while (i < lines.length) {
+      var ln = lines[i];
+      if (/^\s*```/.test(ln)) {
+        var buf = []; i++;
+        while (i < lines.length && !/^\s*```/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++;
+        out.push('<pre class="md-pre" dir="ltr"><code>' + buf.join('\n') + '</code></pre>');
+        continue;
+      }
+      var h = /^\s*(#{1,3})\s+(.*)$/.exec(ln);
+      if (h) { var lv = h[1].length; out.push('<h' + lv + ' class="md-h" dir="auto">' + mdInline(h[2]) + '</h' + lv + '>'); i++; continue; }
+      if (/^\s*&gt;/.test(ln)) {
+        var qb = [];
+        while (i < lines.length && /^\s*&gt;/.test(lines[i])) { qb.push(lines[i].replace(/^\s*&gt;\s?/, '')); i++; }
+        out.push('<blockquote class="md-q" dir="auto">' + mdInline(qb.join('<br>')) + '</blockquote>');
+        continue;
+      }
+      if (/^\s*[-*+]\s+/.test(ln) || /^\s*\d+[.)]\s+/.test(ln)) {
+        var ordered = /^\s*\d+[.)]\s+/.test(ln);
+        var items = [];
+        while (i < lines.length && (ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/).test(lines[i])) {
+          items.push('<li>' + mdInline(lines[i].replace(ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/, '')) + '</li>');
+          i++;
+        }
+        out.push('<' + (ordered ? 'ol' : 'ul') + ' class="md-list" dir="auto">' + items.join('') + '</' + (ordered ? 'ol' : 'ul') + '>');
+        continue;
+      }
+      if (/^\s*$/.test(ln)) { i++; continue; }
+      var pb = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !isSpecial(lines[i])) { pb.push(lines[i]); i++; }
+      out.push('<p class="md-p" dir="auto">' + mdInline(pb.join('<br>')) + '</p>');
+    }
+    return out.join('');
+  }
+
   function store(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; } }
 
   /* ---------------- order handoff (one channel object to swap) ---------------- */
@@ -159,7 +224,7 @@
     if (!fresh.length) { host.hidden = true; return; }
     var waiting = (data.waiting || []).length;
     host.innerHTML = '<p class="brief-head">موجز اليوم</p><ul class="brief-list">' +
-      fresh.map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') +
+      fresh.map(function (m) { return '<li>' + md(m.text) + '</li>'; }).join('') +
       '</ul>' + (waiting ? '<p class="brief-foot">ومستني قرار منك في ' + waiting + ' حاجة.</p>' : '');
     host.hidden = false;
   }
@@ -173,7 +238,7 @@
     host.innerHTML = '<p class="waiting-head">محتاج قرار منك</p><div class="waiting-items">' +
       items.map(function (item) {
         return '<button type="button" class="waiting-item" data-report="' + esc(item.room) + '">' +
-          '<span class="waiting-dot" aria-hidden="true"></span>' + esc(item.text) + '</button>';
+          '<span class="waiting-dot" aria-hidden="true"></span>' + md(item.text) + '</button>';
       }).join('') + '</div>';
     host.hidden = false;
   }
@@ -322,7 +387,7 @@
   }
   function reportHtml(room) {
     var rows = (room.report || []).map(function (pair) {
-      return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + rich(pair[1]) + '</dd></div>';
+      return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + md(pair[1]) + '</dd></div>';
     }).join('');
     var shelf = '';
     if (room.deliverables && room.deliverables.length) {
@@ -401,7 +466,7 @@
     if (!host) return;
     host.innerHTML = (data.rooms || []).map(function (room) {
       var fields = (room.fields || []).map(function (pair) {
-        return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + rich(pair[1]) + '</dd></div>';
+        return '<div><dt>' + esc(pair[0]) + '</dt><dd>' + md(pair[1]) + '</dd></div>';
       }).join('');
       var prog = room.progress && room.progress.total
         ? '<div class="guide-prog">' + progressBar(room.progress, 'prog prog-wide') + '</div>' : '';
@@ -850,7 +915,7 @@
   }
   function attachState(room, msg, cls) {
     var el = orderStateEl(room);
-    if (el) { el.textContent = msg; el.className = 'to-state ' + (cls || ''); }
+    if (el) { el.innerHTML = md(msg); el.className = 'to-state ' + (cls || ''); }
   }
   function b64FromDataUrl(u) { var i = String(u || '').indexOf(','); return i >= 0 ? String(u).slice(i + 1) : ''; }
   function shrinkImage(file, cb) {
@@ -1054,7 +1119,7 @@
   }
   function chatBubble(m) {
     var mine = String(m.sender || 'user') === 'user';
-    var html = '<div class="chat-msg ' + (mine ? 'is-user' : 'is-bot') + '">' + esc(m.text || '');
+    var html = '<div class="chat-msg ' + (mine ? 'is-user' : 'is-bot') + '">' + md(m.text || '');
     if (m.file_id) {
       html += '<a class="chat-file" href="' + esc(m.file_url || ('https://drive.google.com/open?id=' + encodeURIComponent(m.file_id))) + '" target="_blank" rel="noopener">' +
         '<img loading="lazy" alt="' + esc(m.file_name || 'مرفق') + '" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(m.file_id) + '&sz=w400"></a>';
