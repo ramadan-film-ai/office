@@ -1016,7 +1016,7 @@
     renderReports(data);
     renderGuide(data);
     try { renderChat(); } catch (e1) { window.__rcErr = String((e1 && e1.stack) || e1); }
-    /* غرفة الشيت مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ — البيانات نفسها لم تُمس */
+    try { renderSheetRoom(); } catch (e2) { window.__shErr = String((e2 && e2.stack) || e2); }
     /* غرفة الأرشيف مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ — الملفات نفسها لم تُمس */
     try { mountFeatureRooms(); } catch (e4) { window.__mountErr = String((e4 && e4.stack) || e4); }
     var plate = document.getElementById('ceo-plate');
@@ -1130,7 +1130,7 @@
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-5.2A8 8 0 1 1 21 12z"></path></svg>';
   var ICON_ARCHIVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"></path></svg>';
   var FEATURE_ROOMS = [
-    /* غرفة شيت الفواتير مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ */
+    { id: 'sheet-room', no: '٦', name: 'شيت الفواتير', sub: 'بيتحدّث مع كل فاتورة', icon: ICON_SHEET },
     { id: 'chat-room', no: '٧', name: 'غرفة الشات', sub: 'بيني وبينك', icon: ICON_CHAT },
     /* غرفة أرشيف الشغل مخفية عن الزوار بقرار رمضان ٢٢ ديسمبر ٢٠٢٦ */
   ];
@@ -1151,7 +1151,9 @@
       sec.setAttribute('data-mounted', '1');
       sec.hidden = false;
       wrap.addEventListener('toggle', function () {
-        if (wrap.open) { try { sec.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+        if (!wrap.open) return;
+        try { sec.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        if (cfg.id === 'sheet-room') { try { SH.from = 1; SH.rows = []; shLoad(); } catch (e2) {} }
       });
     });
   }
@@ -1255,7 +1257,7 @@
       SH.loading = false;
       if (!res || !res.ok) {
         if (res && res.error === 'token') {
-          shState('بيانات الفواتير محتاجة تسجيل دخول بحساب المكتب (الجيميل المسجّل). اضغط دخول بجوجل تحت.', 'is-fail');
+          shState('بيانات الفواتير محتاجة تسجيل دخول بحساب المكتب.', 'is-fail');
           var sb = shNode('[data-sh-signin]');
           if (sb && !sb.innerHTML) { signIn(sb).then(function (t) { if (t) shLoad(); }); }
           return;
@@ -1462,9 +1464,7 @@
       '<p class="sh-dups" data-sh-dups hidden></p>' +
       '<div class="sh-wrap" data-sh-table></div>' +
       '<div class="sh-actions"><button type="button" class="sh-more" data-sh-more>زوّد صفوف</button>' +
-      '<button type="button" class="sh-addbtn" data-sh-addbtn>أضف صف</button>' +
       '<button type="button" class="sh-xlsx" data-sh-xlsx>نزّل Excel</button></div>' +
-      '<div data-sh-add hidden></div>' +
       '<div class="to-signin" data-sh-signin hidden></div>' +
       '<p class="sh-note">التعديل بيمشي على نسخة الشيت المحفوظة على درايف. دوس على أي خانة وعدّلها، والتغيير بيتحفظ لوحده.</p>';
     var ep = shEndpoint();
@@ -1477,6 +1477,12 @@
         if (!has) SH.tab = (SH.tabs[0] || {}).name || 'Sheet1';
         shPaintTabs();
         shLoad();
+        return;
+      }
+      if (res && res.error === 'token') {
+        shState('بيانات الفواتير محتاجة تسجيل دخول بحساب المكتب.', 'is-fail');
+        var wr = document.getElementById('wrap-sheet-room');
+        if (wr && wr.open) { signIn(shNode('[data-sh-signin]')).then(function (t) { if (t) renderSheetRoom(); }); }
         return;
       }
       shState('مقدرتش أجيب التابات.', 'is-fail');
