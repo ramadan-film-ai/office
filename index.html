@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="المكتب">
+<meta name="office-build" content="80">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -456,7 +457,7 @@
   </div>
 
   <p class="closing">حالة المشاريع في <span id="close-date"></span>. المكتب لوحة لتنظيم الشغل، مش شركة مسجّلة.</p>
-  <p class="foot">بيفتح من غير تسجيل، وبيشتغل من غير نت بعد أول فتح.</p>
+  <p class="foot">بيفتح من غير تسجيل، وبيشتغل من غير نت بعد أول فتح. <span class="foot-build">نسخة <span id="office-build">80</span></span></p>
 </div>
 
 <div id="reports"></div>
@@ -614,5 +615,32 @@
 <script src="./media-still.js" defer></script>
 <script src="./media-clip.js" defer></script>
 <script src="./app.js" defer></script>
+
+  <!-- self-update: if the served content.json is a newer build than this page, hard-reload into it.
+       runs from the shell itself, so it works even when app.js is a stale cached copy. -->
+  <script>
+  (function () {
+    var BUILD = (document.querySelector('meta[name="office-build"]') || {}).content || '';
+    function check() {
+      try {
+        fetch('./content.json?b=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.build || String(d.build) === BUILD) return;
+            var key = 'office-build-reload';
+            if (sessionStorage.getItem(key) === String(d.build)) return;
+            sessionStorage.setItem(key, String(d.build));
+            location.replace('./?b=' + encodeURIComponent(d.build));
+          })
+          .catch(function () {});
+      } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', check);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    window.addEventListener('pageshow', check);
+    window.addEventListener('online', check);
+    setInterval(check, 10 * 60 * 1000);
+  })();
+  </script>
 </body>
 </html>
