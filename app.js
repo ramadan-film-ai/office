@@ -396,10 +396,25 @@
           if (d.href) {
             return '<li><a class="shelf-link" href="' + esc(d.href) + '" target="_blank" rel="noopener noreferrer">' +
               esc(d.title) + '<span class="shelf-arrow" aria-hidden="true">↗</span></a>' +
-              (d.note ? '<span class="shelf-note">' + esc(d.note) + '</span>' : '') + '</li>';
+              (d.note ? '<span class="shelf-note">' + esc(d.note) + '</span>' : '') +
+              (d.date ? '<span class="shelf-date">' + esc(d.date) + '</span>' : '') + '</li>';
           }
           return '<li><span class="shelf-link is-pending">' + esc(d.title) + '</span>' +
-            (d.note ? '<span class="shelf-note">' + esc(d.note) + '</span>' : '') + '</li>';
+            (d.note ? '<span class="shelf-note">' + esc(d.note) + '</span>' : '') +
+            (d.date ? '<span class="shelf-date">' + esc(d.date) + '</span>' : '') + '</li>';
+        }).join('') + '</ul></div>';
+    }
+    var chapters = '';
+    if (room.chapters && room.chapters.length) {
+      chapters = '<div class="film-chapters"><p class="shelf-head">الفصول</p><ul class="chap-list">' +
+        room.chapters.map(function (c) {
+          var cls = c.status === 'معتمد' ? 'is-done' : (c.status === 'قيد الاعتماد' ? 'is-work' : 'is-open');
+          var inner = '<span class="chap-no">' + esc(c.no) + '</span>' +
+            '<span class="chap-title">' + esc(c.title || '') + '</span>' +
+            (c.version ? '<span class="chap-ver">' + esc(c.version) + '</span>' : '') +
+            '<span class="chap-st ' + cls + '">' + esc(c.status || '') + '</span>' +
+            (c.date ? '<span class="chap-date">' + esc(c.date) + '</span>' : '');
+          return '<li>' + (c.href ? '<a href="' + esc(c.href) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : '<span class="chap-flat">' + inner + '</span>') + '</li>';
         }).join('') + '</ul></div>';
     }
     var prog = room.progress && room.progress.total
@@ -413,7 +428,7 @@
           '<button type="button" class="report-close" data-close aria-label="اقفل التقرير">×</button>' +
         '</div>' +
         '<dl class="report-fields">' + rows + '</dl>' +
-        prog + shelf +
+        chapters + prog + shelf +
         errorsBlock(room) +
         '<div class="team-order" data-team-order="' + esc(room.id) + '">' +
           '<label class="cmd-label" for="to-' + esc(room.id) + '">أمر للفريق</label>' +
@@ -1672,10 +1687,27 @@
     }
   });
 
+  /* the film room's live state lives in film.json, so it can be updated when a cut is produced
+     without touching this app; content.json stays as the fallback if that file is missing */
+  function mergeFilm(data, film) {
+    try {
+      if (!film || !film.chapters) return data;
+      var room = (data.rooms || []).filter(function (r) { return r.id === 'film'; })[0];
+      if (!room) return data;
+      ['status', 'worker', 'progress', 'fields', 'report', 'deliverables'].forEach(function (k) {
+        if (film[k]) room[k] = film[k];
+      });
+      room.chapters = film.chapters;
+      room.filmUpdated = film.updated || '';
+    } catch (e) {}
+    return data;
+  }
   function start() {
     fetch('./content.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
-      DATA = data;
-      render(data);
+      return fetch('./film.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (film) { DATA = mergeFilm(data, film); render(DATA); });
     }).catch(function () {
       var host = document.getElementById('waiting');
       if (host) { host.hidden = false; host.innerHTML = '<p class="waiting-head">محتاج اتصال بالنت</p><p class="brief-foot">محتوى المكتب مش متاح دلوقتي. افتح الصفحة وأنت متصل مرة، وبعدها هتشتغل أوفلاين.</p>'; }

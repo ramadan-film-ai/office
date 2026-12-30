@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="المكتب">
-<meta name="office-build" content="81">
+<meta name="office-build" content="82">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -321,6 +321,19 @@
 .md-pre code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:none;border:0;color:inherit;white-space:pre}
 .chat-msg a,.report dd a,.waiting-items a{color:var(--teal);text-decoration:underline}
 .report dd .md-p,.report dd .md-list{margin-bottom:.2rem}
+.shelf-date{display:inline-block;margin-inline-start:.4rem;font-size:.66rem;color:#7b8783;background:#eef4f1;border:1px solid #dbe7e1;border-radius:999px;padding:0 .4rem}
+.film-chapters{margin:.5rem 0 .2rem}
+.chap-list{list-style:none;margin:.2rem 0 0;padding:0}
+.chap-list li{margin:.18rem 0}
+.chap-list a,.chap-flat{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;text-decoration:none;color:inherit;background:#fffdf9;border:1px solid #e2ece7;border-radius:9px;padding:.32rem .45rem}
+.chap-no{font-weight:700;color:#2f4b45;font-size:.78rem}
+.chap-title{flex:1 1 auto;font-size:.76rem;color:#12211f}
+.chap-ver{font-size:.66rem;color:#5c726c;background:#eef4f1;border-radius:999px;padding:0 .35rem}
+.chap-st{font-size:.64rem;border-radius:999px;padding:.05rem .4rem;white-space:nowrap}
+.chap-st.is-done{background:#dff0e8;color:#1f6b4d}
+.chap-st.is-work{background:#f7f0dd;color:#8a6a1e}
+.chap-st.is-open{background:#eef1f0;color:#6b7773}
+.chap-date{font-size:.64rem;color:#7b8783}
 .chat-empty{margin:0;padding:.9rem .4rem;text-align:center;font-size:.76rem;color:#8a9a94}
 .chat-input{width:100%;font:inherit;font-size:.88rem;line-height:1.6;padding:.5rem .6rem;border:1px solid #b9ccc5;border-radius:8px;background:#fffdf9;color:var(--ink);resize:vertical;min-height:46px;margin-top:.5rem}
 .chat-input:focus{outline:2px solid var(--teal);outline-offset:1px}
@@ -457,7 +470,7 @@
   </div>
 
   <p class="closing">حالة المشاريع في <span id="close-date"></span>. المكتب لوحة لتنظيم الشغل، مش شركة مسجّلة.</p>
-  <p class="foot">بيفتح من غير تسجيل، وبيشتغل من غير نت بعد أول فتح. <span class="foot-build">نسخة <span id="office-build">81</span></span></p>
+  <p class="foot">بيفتح من غير تسجيل، وبيشتغل من غير نت بعد أول فتح. <span class="foot-build">نسخة <span id="office-build">82</span></span></p>
 </div>
 
 <div id="reports"></div>
