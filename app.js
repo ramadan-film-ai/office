@@ -413,7 +413,8 @@
             '<span class="chap-title">' + esc(c.title || '') + '</span>' +
             (c.version ? '<span class="chap-ver">' + esc(c.version) + '</span>' : '') +
             '<span class="chap-st ' + cls + '">' + esc(c.status || '') + '</span>' +
-            (c.date ? '<span class="chap-date">' + esc(c.date) + '</span>' : '');
+            ([c.date, c.dur].filter(Boolean).length ? '<span class="chap-date">' + esc([c.date, c.dur].filter(Boolean).join(' · ')) + '</span>' : '') +
+            (c.up ? '<span class="chap-date">اترفع ' + esc(c.up) + '</span>' : '');
           return '<li>' + (c.href ? '<a href="' + esc(c.href) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : '<span class="chap-flat">' + inner + '</span>') + '</li>';
         }).join('') + '</ul></div>';
     }
