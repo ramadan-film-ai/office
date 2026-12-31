@@ -17,7 +17,9 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      /* fetch every shell file from the network, not the browser's HTTP cache:
+         a stale HTTP entry here would freeze an old app.js into this cache for good */
+      .then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
